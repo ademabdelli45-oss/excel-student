@@ -8,6 +8,11 @@ const T={
   wa(text){window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')},
   copy(text,ok){try{navigator.clipboard.writeText(text).then(()=>toast(ok||'Copied'),()=>toast('Copy not allowed here'))}catch(e){toast('Copy not allowed here')}},
   needQR(){return new Promise(res=>{if(window.qrcode)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=res;s.onerror=res;document.head.appendChild(s)})},
+  jlink(c){return SLINK+'?j='+encodeURIComponent(c.id)+'.'+(c.key||'')},
+  jmsg(c){return `Hi class! Join ${c.name} in the Excel Student app:\n${T.jlink(c)}\nTap the link, find your name, create a PIN, and get 300 free coins 🎁`},
+  async jshow(c){await T.needQR();let q='';try{const z=qrcode(0,'M');z.addData(T.jlink(c));z.make();q=z.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}
+    const sh=sheet(`<div class="c"><h3 style="margin:0">${E(c.name)}</h3><p class="mut sm" style="margin:4px 0 8px">Students scan this or open your link, find their name and join</p><div style="width:min(70vw,260px);margin:0 auto;background:#fff;border-radius:16px;padding:8px">${q}</div><div class="mut sm" style="word-break:break-all;margin:10px 0">${E(T.jlink(c))}</div><div class="row"><button class="btn grow" id="jl_c">Copy link</button><button class="btn ghost grow" id="jl_w">WhatsApp</button></div></div>`);
+    sh.querySelector('#jl_c').onclick=()=>T.copy(T.jmsg(c),'Class message copied');sh.querySelector('#jl_w').onclick=()=>T.wa(T.jmsg(c))},
   async refresh(){try{const w=await rpc('t_whoami');if(w)S.t=w}catch(e){}},
 
   render(){
@@ -32,17 +37,18 @@ const T={
     <div class="stats" style="margin-bottom:14px"><div class="stat"><b>${cs.length}</b><span>Classes</span></div><div class="stat"><b>${stu}</b><span>Students</span></div><div class="stat"><b>${DN[dow]}</b><span>Today</span></div></div>
     <div class="row" style="margin-bottom:14px"><button class="btn grow" id="h_att">Take attendance</button><button class="btn ghost grow" id="h_qr">Open class QR</button></div>
     <div class="row" style="margin-bottom:14px"><button class="btn grow" id="h_sk" style="background:linear-gradient(135deg,#ffb300,#fb8c00);color:#222">🎒 Scan camp kids</button></div>
+    ${cs.length?`<div class="card row" id="h_jl" style="margin-bottom:14px;cursor:pointer;background:linear-gradient(135deg,rgba(251,191,36,.22),rgba(76,183,165,.22))"><div style="font-size:30px">📲</div><div class="grow"><b>Give your students their link</b><div class="mut sm">${cs.reduce((a,c)=>a+(c.joined||0),0)} of ${stu} have joined the app</div></div><span class="chip a">Share</span></div>`:''}
     <h3 style="margin:6px 2px 8px">${today.length?'Today’s classes':'Your classes'}</h3>`+
     (list.map(c=>`<div class="card row" data-c="${E(c.id)}" style="margin:8px 0;cursor:pointer"><div class="grow"><b>${E(c.name)}</b><div class="mut sm">${c.n||0} students${c.start?' · '+E(String(c.start).slice(0,5)):''}${t.role==='admin'&&c.teacher?' · '+E(c.teacher):''}</div></div><span class="chip">Open</span></div>`).join('')||'<div class="card c">No classes assigned to you yet.</div>'));
     $$('[data-c]').forEach(b=>b.onclick=()=>T.classPage(b.dataset.c,'reg'));
-    $('#h_att').onclick=()=>{T.tab='classes';T.render()};$('#h_qr').onclick=T.qr;$('#h_sk').onclick=T.scanKid;
+    const jb=$('#h_jl');if(jb)jb.onclick=()=>{if(cs.length===1)T.jshow(cs[0]);else{T.tab='classes';T.render()}};$('#h_att').onclick=()=>{T.tab='classes';T.render()};$('#h_qr').onclick=T.qr;$('#h_sk').onclick=T.scanKid;
   },
 
   /* ---------- classes ---------- */
   classes(){
     const cs=S.t.classes||[];
     wrap(`<h2 style="margin:6px 2px 10px">${S.t.role==='admin'?'All classes':'My classes'}</h2><input id="cq" class="inp" placeholder="Search class" style="margin-bottom:10px"><div id="cl"></div>`);
-    const draw=()=>{const q=$('#cq').value.toLowerCase();$('#cl').innerHTML=cs.filter(c=>!q||(c.name+' '+(c.teacher||'')).toLowerCase().includes(q)).map(c=>`<div class="card row" data-c="${E(c.id)}" style="margin:8px 0;cursor:pointer"><div class="grow"><b>${E(c.name)}</b><div class="mut sm">${c.n||0} students${S.t.role==='admin'&&c.teacher?' · Teacher '+E(c.teacher):''}</div></div><span class="chip">${c.n||0}</span></div>`).join('')||'<div class="card c">No classes found.</div>';$$('[data-c]').forEach(b=>b.onclick=()=>T.classPage(b.dataset.c,'reg'))};
+    const draw=()=>{const q=$('#cq').value.toLowerCase();$('#cl').innerHTML=cs.filter(c=>!q||(c.name+' '+(c.teacher||'')).toLowerCase().includes(q)).map(c=>`<div class="card row" data-c="${E(c.id)}" style="margin:8px 0;cursor:pointer"><div class="grow"><b>${E(c.name)}</b><div class="mut sm">${c.n||0} students${S.t.role==='admin'&&c.teacher?' · Teacher '+E(c.teacher):''}</div></div><span class="chip">${c.joined||0}/${c.n||0}</span><button class="btn sm ghost" data-l="${E(c.id)}" aria-label="Share link">📲</button></div>`).join('')||'<div class="card c">No classes found.</div>';$$('[data-c]').forEach(b=>b.onclick=ev=>{const l=ev.target.closest('[data-l]');if(l){ev.stopPropagation();T.jshow(cs.find(x=>x.id===l.dataset.l));return}T.classPage(b.dataset.c,'reg')})};
     $('#cq').oninput=draw;draw();
   },
 
@@ -50,6 +56,7 @@ const T={
     T.stop();const c=(S.t.classes||[]).find(x=>x.id===id)||{id,name:'Class'};T.cur=id;T.sub=sub||'reg';
     wrap(`<div class="row" style="margin:6px 0 10px"><button class="btn sm ghost" id="bk" aria-label="Back">${ICON.back}</button><div class="grow"><h2 style="font-size:20px">${E(c.name)}</h2><div class="mut sm">${S.t.role==='admin'&&c.teacher?'Teacher '+E(c.teacher)+' · ':''}${c.n||0} students</div></div></div>
     <div class="row" style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:5px;margin-bottom:12px"><button class="btn sm grow ${T.sub==='reg'?'':'ghost'}" id="s_reg" style="${T.sub==='reg'?'':'background:none;border:0'}">Register</button><button class="btn sm grow ${T.sub==='stu'?'':'ghost'}" id="s_stu" style="${T.sub==='stu'?'':'background:none;border:0'}">Students & PINs</button></div><div id="cb">${skel(4)}</div>`);
+    if(c.key){const jc=document.createElement('div');jc.className='card row';jc.style.cssText='margin-bottom:12px';jc.innerHTML=`<div style="font-size:28px">📲</div><div class="grow"><b>Student sign-in link</b><div class="mut sm">${c.joined||0} of ${c.n||0} students joined</div></div><button class="btn sm" id="jl_s">Share</button>`;const cb=$('#cb');cb.parentNode.insertBefore(jc,cb.previousElementSibling);jc.querySelector('#jl_s').onclick=()=>T.jshow(c)}
     $('#bk').onclick=()=>{T.tab='classes';T.render()};$('#s_reg').onclick=()=>T.classPage(id,'reg');$('#s_stu').onclick=()=>T.classPage(id,'stu');
     if(T.sub==='reg')T.register(id);else T.students(id,c);
   },
@@ -77,7 +84,7 @@ const T={
     const draw=()=>{const q=($('#sq')||{}).value||'';const F=L.filter(s=>!q||(s.name+' '+s.id).toLowerCase().includes(q.toLowerCase()));
       $('#sl').innerHTML=F.map(s=>`<div class="card row" data-s="${E(s.id)}" style="margin:8px 0;padding:12px;cursor:pointer"><div class="grow"><b>${E(s.name)}</b><div class="mut sm">${E(s.id)} · PIN ${s.changed?'changed by student':E(s.pin)}</div></div>${s.pct!=null?`<span class="chip ${s.pct>=85?'g':s.pct>=70?'a':'r'}">${s.pct}%</span>`:''}<span class="chip ${s.claimed?'g':'a'}">${s.claimed?'active':'not yet'}</span></div>`).join('')||'<div class="card c">No students.</div>';
       $$('#sl [data-s]').forEach(b=>b.onclick=()=>T.student(b.dataset.s))};
-    el.innerHTML=`<div class="card"><input id="sq" class="inp" placeholder="Search name or ID"><div class="row wrap" style="margin-top:10px"><span class="chip">${L.length} students · ${L.filter(s=>s.claimed).length} signed in</span></div><div class="row wrap" style="margin-top:10px"><button class="btn sm" id="pc">Print login cards</button><button class="btn sm ghost" id="cp">Copy ID & PIN list</button></div><div class="mut sm" style="margin-top:8px">Tap a student for their full profile, WhatsApp login message and PIN reset.</div></div><div id="sl" style="margin-top:8px"></div>`;
+    if(!document.body.contains(el)||T.cur!==id)return;el.innerHTML=`<div class="card"><input id="sq" class="inp" placeholder="Search name or ID"><div class="row wrap" style="margin-top:10px"><span class="chip">${L.length} students · ${L.filter(s=>s.claimed).length} signed in</span></div><div class="row wrap" style="margin-top:10px"><button class="btn sm" id="pc">Print login cards</button><button class="btn sm ghost" id="cp">Copy ID & PIN list</button></div><div class="mut sm" style="margin-top:8px">Tap a student for their full profile, WhatsApp login message and PIN reset.</div></div><div id="sl" style="margin-top:8px"></div>`;
     $('#sq').oninput=draw;draw();
     $('#cp').onclick=()=>T.copy(L.map(s=>[s.name,s.id,s.changed?'(changed)':s.pin].join('\t')).join('\n'),'List copied — paste into Sheets');
     $('#pc').onclick=async()=>{await T.needQR();T.cards(L,c.name)};
