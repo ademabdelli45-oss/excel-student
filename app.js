@@ -45,7 +45,7 @@ async function boot(){
   if(S.join&&!S.me&&!S.t){try{S.join.info=await rpc('class_join_info',{p_class:S.join.cls,p_key:S.join.key})}catch(e){S.join.info={error:'x'}}}
   if(S.join&&(S.me||S.t))S.join=null;
   if(S.link&&!S.me&&!S.t){try{S.link.pre=await rpc('claim_preview',{p_id:S.link.id,p_code:S.link.code})}catch(e){S.link.pre={error:'x'}}}
-  setTimeout(()=>{if(S.join&&!S.me&&!S.t)joinView();else if(S.t&&S.t.pin_changed===false)tPinGate(()=>render());else if(S.me&&S.roster&&!S.roster.pin_changed&&!S.t)pinGate(()=>render());else render();loadingDone()},Math.max(0,500-(Date.now()-t0)));
+  setTimeout(()=>{if(S.join&&!S.me&&!S.t)joinView();else if(S.t&&S.t.pin_changed===false)tPinGate(()=>T.land());else if(S.link&&S.link.pre&&!S.link.pre.error&&!S.me&&!S.t){authView();setTimeout(()=>{const g=$('#a_go');if(g&&$('#a_pw').value)g.click()},60)}else if(S.me&&S.roster&&!S.roster.pin_changed&&!S.t)pinGate(()=>render());else render();loadingDone()},Math.max(0,500-(Date.now()-t0)));
   setTimeout(loadQR,2500);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 function pinGate(cb){$('#chrome').innerHTML='';const first=((S.me&&S.me.name)||'').split(' ')[0];
@@ -66,7 +66,7 @@ async function refreshMe(){const p=await SB.from('profiles').select('*').eq('use
 function authView(){
   const L=S.link,pre=L&&L.pre&&!L.pre.error?L.pre:null;$('#chrome').innerHTML='';
   const hello=pre?`<div class="card pop glow" style="margin-bottom:14px;text-align:left;background:linear-gradient(135deg,rgba(76,183,165,.25),rgba(139,92,246,.25))"><div class="mut sm">Welcome to Excel</div><h2 style="font-size:26px;margin:2px 0">Hi ${E((pre.name||'').split(' ')[0])} 👋</h2><div class="row wrap" style="margin-top:6px"><span class="chip g">${ICON.check} Verified</span>${pre.class?`<span class="chip v">${E(pre.class)}</span>`:''}</div></div>`:'';
-  const note=L&&L.pre&&L.pre.error?'This link or PIN is not valid any more. Type your ID and PIN below, or ask your teacher for a new card.':'';const noteH=note?`<div class="card" style="margin-bottom:12px;text-align:left;border-color:rgba(251,191,36,.5)"><span class="sm">${E(note)}</span></div>`:'';
+  const note=L&&L.pre&&L.pre.error?'You already created your own PIN. Type it below with your ID. Forgot it? Ask the front desk to reset it.':'';const noteH=note?`<div class="card" style="margin-bottom:12px;text-align:left;border-color:rgba(251,191,36,.5)"><span class="sm">${E(note)}</span></div>`:'';
   $('#app').innerHTML=`<div class="view stag" style="padding-top:5vh;text-align:center"><img class="logoimg" src="logo_white.png" alt="Excel Language Center" style="width:min(250px,64vw);margin:0 auto 6px"><p class="mut" style="margin:10px 0 18px">Your English world. Learn, play, check in.</p>${hello}${noteH}
   <div class="card" style="text-align:left"><h2 style="margin:0 0 4px">Sign in</h2><span class="lbl" style="margin-top:8px">Your ID</span><input id="a_id" class="inp" placeholder="e.g. EX017 or T05" value="${E(pre?L.id:(L?L.id:LS.get('lastid2','')))}" autocapitalize="characters" autocomplete="username">
   <span class="lbl">PIN or password</span><input id="a_pw" type="password" class="inp" placeholder="6-digit PIN from your teacher" value="${pre?E(L.code):''}" autocomplete="current-password">
@@ -106,8 +106,8 @@ async function doAuth(){
     if(!S.me&&!S.t){const nf=x=>/find that student/i.test((x.error&&x.error.message)||(x.data&&x.data.error)||'');let c2=await SB.rpc('claim_student',{p_id:id,p_code:pw});if(nf(c2))c2=await SB.rpc('claim_teacher',{p_id:id,p_code:pw});if(!c2.error&&!(c2.data&&c2.data.error)){fresh=true;await loadWho()}}
     if(!S.me&&!S.t)throw new Error('This account is not ready yet. Ask your teacher.');
     history.replaceState(null,'',location.pathname);S.link=null;confetti(60);S.tab='home';
-    if(S.t){T.tab='home';if(S.t.pin_changed===false)tPinGate(()=>{render();toast('Welcome, '+S.t.name.split(' ')[0]+'!')});else{render();toast('Welcome, '+S.t.name.split(' ')[0]+'!')}}
-    else if(S.roster&&!S.roster.pin_changed){pinGate(()=>{fresh?onboard():render()})}else if(fresh){onboard()}else{render();toast('Welcome back, '+(S.me.nickname||(S.me.name||'').split(' ')[0])+'!')}
+    if(S.t){T.tab='home';if(S.t.pin_changed===false)tPinGate(()=>{T.land();toast('Welcome, '+S.t.name.split(' ')[0]+'!')});else{render();toast('Welcome, '+S.t.name.split(' ')[0]+'!')}}
+    else if(S.roster&&!S.roster.pin_changed){pinGate(()=>{LS.set('lastid2',S.me.student_id);toast('PIN saved. Use ID '+S.me.student_id+' + this PIN on any phone');fresh?onboard():render()})}else if(fresh){onboard()}else{render();toast('Welcome back, '+(S.me.nickname||(S.me.name||'').split(' ')[0])+'!')}
   }catch(e){b.disabled=false;b.textContent='Sign in';toast(e.message||'Something went wrong');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500)}
 }
 function onboard(){
@@ -192,7 +192,7 @@ async function absView(){
 
 /* ---------------- class ---------------- */
 async function classView(){
-  const sub=S.sub||'hw';S.sub=null;const tabs=[['hw','📚 Homework'],['cm','👥 Classmates'],['tt','🗓️ Timetable'],['at','✅ Attendance'],['tr','🎯 Trackers'],['rp','📝 Exams & report'],['hi','🕘 History']];const c=S.cls||{};
+  const sub=S.sub||'hw';S.sub=null;const tabs=[['hw','📚 Homework'],['cm','👥 Classmates'],['tt','🗓️ Timetable'],['at','✅ Attendance'],...((S.cls||{}).level&&/^private$/i.test(S.cls.level)?[]:[['tr','🎯 Trackers']]),['rp','📝 Exams & report'],['hi','🕘 History']];const c=S.cls||{};
   wrap(`<div class="card glow" style="background:linear-gradient(135deg,${c.color||'#8b5cf6'}55,rgba(76,183,165,.2));margin-bottom:12px"><div class="mut sm">My class</div><h2 style="font-size:22px">${E(c.name||'No class yet')}</h2><div class="mut sm">${c.teacher?'Teacher '+E(c.teacher)+' · ':''}${E(c.branch||'')}</div></div><div class="row" id="ct" style="overflow:auto;padding-bottom:6px">${tabs.map(t=>`<button class="btn sm ${t[0]===sub?'':'ghost'}" data-s="${t[0]}" style="white-space:nowrap">${t[1]}</button>`).join('')}</div><div id="cb" style="margin-top:12px">${skel(3)}</div>`);
   $$('#ct button').forEach(b=>b.onclick=()=>{S.sub=b.dataset.s;classView()});const el=$('#cb');
   if(sub==='hw'){const hw=await SB.from('homework').select('*').order('due'),dn=await SB.from('homework_done').select('hw_id'),ds=(dn.data||[]).map(d=>d.hw_id);
