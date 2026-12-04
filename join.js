@@ -21,7 +21,7 @@ function joinView(){
   <div class="card" style="margin-top:12px"><b>Find your name</b><p class="mut sm" style="margin:4px 0 8px">Tap your name to join. You get <b>300 coins</b> as a welcome gift 🎁</p><input id="j_q" class="inp" placeholder="Type to search your name"><div id="j_l" style="margin-top:8px"></div></div>
   <p class="mut sm c" style="margin-top:14px"><a href="#" id="j_si">I already have an account</a></p></div>`;
   const draw=()=>{const q=($('#j_q').value||'').toLowerCase();$('#j_l').innerHTML=st.filter(s=>!q||s.name.toLowerCase().includes(q)).map(s=>`<div class="card row" data-i="${E(s.id)}" style="margin:6px 0;padding:12px;cursor:${s.claimed?'default':'pointer'};${s.claimed?'opacity:.5':''}"><b class="grow">${E(s.name)}</b>${s.claimed?'<span class="chip">already joined</span>':'<span class="chip g">That is me</span>'}</div>`).join('')||'<div class="mut sm">No name found. Ask your teacher.</div>';
-    $$('#j_l [data-i]').forEach(b=>{const s=st.find(x=>x.id===b.dataset.i);b.onclick=()=>{if(s.claimed){toast('This name already joined. Sign in with your ID and PIN.');return}joinPin(s)}})};
+    $$('#j_l [data-i]').forEach(b=>{const s=st.find(x=>x.id===b.dataset.i);b.onclick=()=>{if(s.claimed){toast('This name already joined, maybe on another browser. Sign in with your short ID (like EX1049) and PIN. Your teacher can tell you both.');return}joinPin(s)}})};
   $('#j_q').oninput=draw;draw();$('#j_si').onclick=e=>{e.preventDefault();S.join=null;authView()};
 }
 function joinPin(s){
@@ -43,8 +43,9 @@ function joinPin(s){
 function joinWelcome(s,pin){
   $('#chrome').innerHTML='';
   wrap(`<div class="stag c" style="padding-top:6vh"><div class="pop" style="font-size:64px">🎉</div><h1 style="font-size:28px">Welcome, ${E(s.name.split(' ')[0])}!</h1><div class="card pop glow" style="display:inline-block;margin:10px 0"><div class="row" style="justify-content:center">${ICON.coin}<b style="font-size:34px;font-family:var(--disp)">+300</b></div><div class="mut sm">welcome coins in your wallet</div></div>
-  <div class="card" style="text-align:left;margin-top:8px"><b>Save your login</b><p class="mut sm" style="margin:4px 0 8px">Next time sign in with your ID and PIN.</p><div class="row wrap"><span class="chip">ID <b>${E(s.id)}</b></span><span class="chip">PIN <b>${E(pin)}</b></span></div></div>
+  <div class="card" style="text-align:left;margin-top:8px"><b>Save your login</b><p class="mut sm" style="margin:4px 0 8px">Next time sign in with your ID and PIN.</p><div class="row wrap"><span class="chip">ID <b id="jw_id">${E(s.id)}</b></span><span class="chip">PIN <b>${E(pin)}</b></span></div></div>
   <button class="btn full" id="jw_go" style="margin-top:16px">Make my profile ✨</button></div>`);
+  (async()=>{try{await loadWho();const l=S.roster&&S.roster.login_id;const e=document.getElementById('jw_id');if(l&&e)e.textContent=l}catch(x){}})();
   $('#jw_go').onclick=()=>onboard();
 }
 
