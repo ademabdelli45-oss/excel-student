@@ -49,7 +49,7 @@ async function boot(){
   setTimeout(loadQR,2500);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 function pinGate(cb){$('#chrome').innerHTML='';const first=((S.me&&S.me.name)||'').split(' ')[0];
-  $('#app').innerHTML=`<div class="view stag" style="padding-top:8vh;text-align:center"><img class="logoimg" src="logo_white.png" alt="Excel" style="width:min(220px,58vw);margin:0 auto 14px"><div class="card pop glow" style="text-align:left"><div class="mut sm">Almost there</div><h2 style="margin:2px 0 6px;font-size:24px">Hi ${E(first)} 👋 Create your own PIN</h2><p class="mut sm" style="margin:0 0 12px">Choose a PIN you will remember. You will use it with your ID <b>${E(S.me.student_id)}</b> every time you sign in.</p><span class="lbl">New PIN (6 digits or more)</span><input id="pg1" type="password" inputmode="numeric" class="inp" autocomplete="new-password" placeholder="••••••"><span class="lbl">Type it again</span><input id="pg2" type="password" inputmode="numeric" class="inp" autocomplete="new-password" placeholder="••••••"><button class="btn full" id="pgo" style="margin-top:16px">Save my PIN</button><p class="mut sm" id="pge" style="color:#fca5a5;margin:10px 0 0"></p></div></div>`;
+  $('#app').innerHTML=`<div class="view stag" style="padding-top:8vh;text-align:center"><img class="logoimg" src="logo_white.png" alt="Excel" style="width:min(220px,58vw);margin:0 auto 14px"><div class="card pop glow" style="text-align:left"><div class="mut sm">Almost there</div><h2 style="margin:2px 0 6px;font-size:24px">Hi ${E(first)} 👋 Create your own PIN</h2><p class="mut sm" style="margin:0 0 12px">Choose a PIN you will remember. You will use it with your ID <b>${E(((S.roster&&S.roster.login_id)||S.me.student_id))}</b> every time you sign in.</p><span class="lbl">New PIN (6 digits or more)</span><input id="pg1" type="password" inputmode="numeric" class="inp" autocomplete="new-password" placeholder="••••••"><span class="lbl">Type it again</span><input id="pg2" type="password" inputmode="numeric" class="inp" autocomplete="new-password" placeholder="••••••"><button class="btn full" id="pgo" style="margin-top:16px">Save my PIN</button><p class="mut sm" id="pge" style="color:#fca5a5;margin:10px 0 0"></p></div></div>`;
   $('#pgo').onclick=async()=>{const a=$('#pg1').value,b=$('#pg2').value,e=$('#pge');if(a.length<6){e.textContent='Use at least 6 characters.';return}if(a!==b){e.textContent='The two PINs do not match.';return}if(/^(.)\1+$/.test(a)||a==='123456'){e.textContent='That one is too easy to guess. Pick another.';return}
     $('#pgo').disabled=true;const r=await SB.auth.updateUser({password:a});if(r.error){e.textContent=r.error.message;$('#pgo').disabled=false;return}try{await rpc('i_changed_pw')}catch(x){}if(S.roster)S.roster.pin_changed=true;buzz(20);cb()}}
 async function loadWho(){const w=await rpc('t_whoami');if(w){S.t=w;S.me=null;return}S.t=null;await loadMe()}
@@ -68,11 +68,11 @@ function authView(){
   const hello=pre?`<div class="card pop glow" style="margin-bottom:14px;text-align:left;background:linear-gradient(135deg,rgba(76,183,165,.25),rgba(139,92,246,.25))"><div class="mut sm">Welcome to Excel</div><h2 style="font-size:26px;margin:2px 0">Hi ${E((pre.name||'').split(' ')[0])} 👋</h2><div class="row wrap" style="margin-top:6px"><span class="chip g">${ICON.check} Verified</span>${pre.class?`<span class="chip v">${E(pre.class)}</span>`:''}</div></div>`:'';
   const note=L&&L.pre&&L.pre.error?'You already created your own PIN. Type it below with your ID. Forgot it? Ask the front desk to reset it.':'';const noteH=note?`<div class="card" style="margin-bottom:12px;text-align:left;border-color:rgba(251,191,36,.5)"><span class="sm">${E(note)}</span></div>`:'';
   $('#app').innerHTML=`<div class="view stag" style="padding-top:5vh;text-align:center"><img class="logoimg" src="logo_white.png" alt="Excel Language Center" style="width:min(250px,64vw);margin:0 auto 6px"><p class="mut" style="margin:10px 0 18px">Your English world. Learn, play, check in.</p>${hello}${noteH}
-  <div class="card" style="text-align:left"><h2 style="margin:0 0 4px">Sign in</h2><span class="lbl" style="margin-top:8px">Your ID</span><input id="a_id" class="inp" placeholder="e.g. EX017 or T05" value="${E(pre?L.id:(L?L.id:LS.get('lastid2','')))}" autocapitalize="characters" autocomplete="username">
+  <div class="card" style="text-align:left"><h2 style="margin:0 0 4px">Sign in</h2><span class="lbl" style="margin-top:8px">Your ID</span><input id="a_id" class="inp" placeholder="e.g. EX1049 or T05" value="${E(pre?L.id:(L?L.id:LS.get('lastid2','')))}" autocapitalize="characters" autocomplete="username">
   <span class="lbl">PIN or password</span><input id="a_pw" type="password" class="inp" placeholder="6-digit PIN from your teacher" value="${pre?E(L.code):''}" autocomplete="current-password">
   <button id="a_go" class="btn full" style="margin-top:18px">Sign in</button></div>
   <div class="card" style="text-align:left;margin-top:12px"><b>First time here?</b><p class="mut sm" style="margin:6px 0 10px">Your teacher or the front desk gives you an <b>ID</b> and a <b>6-digit PIN</b> — on a card with a QR code, or in a WhatsApp link. Type them above and tap Sign in, or scan your card. You can change your password later in <b>Me</b>.</p><button class="btn ghost full" id="a_scan">${ICON.scan.replace('stroke="#fff"','stroke="currentColor"')} Scan my card</button></div>
-  <p class="mut sm" style="margin:14px 0 0">Forgot your PIN or password? Ask your teacher to reset it.</p><p class="mut sm" style="margin-top:14px">Excel Language Center · Ampang Park &amp; One South</p></div>`;
+  <p class="mut sm" style="margin:14px 0 0">Don’t know your ID? It is a short code like <b>EX1049</b> — ask your teacher, or open <b>Me</b> in the browser you used before. Forgot your PIN? Your teacher can reset it.</p><p class="mut sm" style="margin-top:14px">Excel Language Center · Ampang Park &amp; One South</p></div>`;
   $('#a_scan').onclick=scanCard;$('#a_go').onclick=doAuth;$('#a_pw').onkeydown=e=>{if(e.key==='Enter')doAuth()};$('#a_id').onkeydown=e=>{if(e.key==='Enter')$('#a_pw').focus()};
 }
 
@@ -88,10 +88,12 @@ async function scanCard(){loadQR();
   }catch(e){toast('Camera blocked — paste your link instead')}
 }
 async function doAuth(){
-  const id=($('#a_id').value||'').trim().toUpperCase(),pw=$('#a_pw').value,b=$('#a_go');
+  let id=($('#a_id').value||'').trim().toUpperCase();const pw=$('#a_pw').value,b=$('#a_go');
   if(!id||!pw){toast('Type your ID and PIN');return}
-  b.disabled=true;b.textContent='One moment…';const email=id.toLowerCase().replace(/[^a-z0-9]/g,'')+'@excel-student.app';let fresh=false;
+  b.disabled=true;b.textContent='One moment…';let email,fresh=false;
   try{
+    try{const rid=await rpc('resolve_login',{p_id:id});if(rid&&typeof rid==='string')id=rid}catch(e){}
+    email=id.toLowerCase().replace(/[^a-z0-9]/g,'')+'@excel-student.app';
     let si=await SB.auth.signInWithPassword({email,password:pw});
     if(si.error){
       const ok=await rpc('can_claim',{p_id:id,p_code:pw});
@@ -107,7 +109,7 @@ async function doAuth(){
     if(!S.me&&!S.t)throw new Error('This account is not ready yet. Ask your teacher.');
     history.replaceState(null,'',location.pathname);S.link=null;confetti(60);S.tab='home';
     if(S.t){T.tab='home';if(S.t.pin_changed===false)tPinGate(()=>{T.land();toast('Welcome, '+S.t.name.split(' ')[0]+'!')});else{render();toast('Welcome, '+S.t.name.split(' ')[0]+'!')}}
-    else if(S.roster&&!S.roster.pin_changed){pinGate(()=>{LS.set('lastid2',S.me.student_id);toast('PIN saved. Use ID '+S.me.student_id+' + this PIN on any phone');fresh?onboard():render()})}else if(fresh){onboard()}else{render();toast('Welcome back, '+(S.me.nickname||(S.me.name||'').split(' ')[0])+'!')}
+    else if(S.roster&&!S.roster.pin_changed){pinGate(()=>{LS.set('lastid2',((S.roster&&S.roster.login_id)||S.me.student_id));toast('PIN saved. Use ID '+((S.roster&&S.roster.login_id)||S.me.student_id)+' + this PIN on any phone');fresh?onboard():render()})}else if(fresh){onboard()}else{render();toast('Welcome back, '+(S.me.nickname||(S.me.name||'').split(' ')[0])+'!')}
   }catch(e){b.disabled=false;b.textContent='Sign in';toast(e.message||'Something went wrong');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500)}
 }
 function onboard(){
