@@ -44,7 +44,7 @@ async function boot(){
   if(s.data.session){try{await loadWho()}catch(e){S.me=null;S.t=null}if(!S.me&&!S.t){try{await SB.auth.signOut()}catch(e){}}}
   if(S.join&&!S.me&&!S.t){try{S.join.info=await rpc('class_join_info',{p_class:S.join.cls,p_key:S.join.key})}catch(e){S.join.info={error:'x'}}}
   if(S.join&&(S.me||S.t))S.join=null;
-  if(S.link&&!S.me&&!S.t){try{S.link.pre=await rpc('claim_preview',{p_id:S.link.id,p_code:S.link.code})}catch(e){S.link.pre={error:'x'}}}
+  if(S.link&&!S.me&&!S.t){try{S.link.pre=await rpc('claim_preview',{p_id:S.link.id,p_code:S.link.code})}catch(e){S.link.pre={error:'x'}}if(S.link.pre&&S.link.pre.error){try{if(await rpc('login_exists',{p_id:S.link.id})===false)S.link.bad=1}catch(e){}}}
   setTimeout(()=>{if(S.join&&!S.me&&!S.t)joinView();else if(S.t&&S.t.pin_changed===false)tPinGate(()=>T.land());else if(S.link&&S.link.pre&&!S.link.pre.error&&!S.me&&!S.t){authView();setTimeout(()=>{const g=$('#a_go');if(g&&$('#a_pw').value)g.click()},60)}else if(S.me&&S.roster&&!S.roster.pin_changed&&!S.t)pinGate(()=>render());else render();loadingDone()},Math.max(0,500-(Date.now()-t0)));
   setTimeout(loadQR,2500);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
@@ -66,9 +66,9 @@ async function refreshMe(){const p=await SB.from('profiles').select('*').eq('use
 function authView(){
   const L=S.link,pre=L&&L.pre&&!L.pre.error?L.pre:null;$('#chrome').innerHTML='';
   const hello=pre?`<div class="card pop glow" style="margin-bottom:14px;text-align:left;background:linear-gradient(135deg,rgba(76,183,165,.25),rgba(139,92,246,.25))"><div class="mut sm">Welcome to Excel</div><h2 style="font-size:26px;margin:2px 0">Hi ${E((pre.name||'').split(' ')[0])} 👋</h2><div class="row wrap" style="margin-top:6px"><span class="chip g">${ICON.check} Verified</span>${pre.class?`<span class="chip v">${E(pre.class)}</span>`:''}</div></div>`:'';
-  const note=L&&L.pre&&L.pre.error?'You already created your own PIN. Type it below with your ID. Forgot it? Ask the front desk to reset it.':'';const noteH=note?`<div class="card" style="margin-bottom:12px;text-align:left;border-color:rgba(251,191,36,.5)"><span class="sm">${E(note)}</span></div>`:'';
+  const note=L&&L.pre&&L.pre.error?(L.bad?'This link is old or not valid. Sign in with your own ID and PIN. Teachers use their T-number (like T10).':'You already created your own PIN. Type it below with your ID. Forgot it? Ask your teacher to reset it.'):'';const noteH=note?`<div class="card" style="margin-bottom:12px;text-align:left;border-color:rgba(251,191,36,.5)"><span class="sm">${E(note)}</span></div>`:'';
   $('#app').innerHTML=`<div class="view stag" style="padding-top:5vh;text-align:center"><img class="logoimg" src="logo_white.png" alt="Excel Language Center" style="width:min(250px,64vw);margin:0 auto 6px"><p class="mut" style="margin:10px 0 18px">Your English world. Learn, play, check in.</p>${hello}${noteH}
-  <div class="card" style="text-align:left"><h2 style="margin:0 0 4px">Sign in</h2><span class="lbl" style="margin-top:8px">Your ID</span><input id="a_id" class="inp" placeholder="e.g. EX1049 or T05" value="${E(pre?L.id:(L?L.id:LS.get('lastid2','')))}" autocapitalize="characters" autocomplete="username">
+  <div class="card" style="text-align:left"><h2 style="margin:0 0 4px">Sign in</h2><span class="lbl" style="margin-top:8px">Your ID</span><input id="a_id" class="inp" placeholder="e.g. EX1049 or T05" value="${E(pre?L.id:(L&&!L.bad?L.id:LS.get('lastid2','')))}" autocapitalize="characters" autocomplete="username">
   <span class="lbl">PIN or password</span><input id="a_pw" type="password" class="inp" placeholder="6-digit PIN from your teacher" value="${pre?E(L.code):''}" autocomplete="current-password">
   <button id="a_go" class="btn full" style="margin-top:18px">Sign in</button></div>
   <div class="card" style="text-align:left;margin-top:12px"><b>First time here?</b><p class="mut sm" style="margin:6px 0 10px">Your teacher or the front desk gives you an <b>ID</b> and a <b>6-digit PIN</b> — on a card with a QR code, or in a WhatsApp link. Type them above and tap Sign in, or scan your card. You can change your password later in <b>Me</b>.</p><button class="btn ghost full" id="a_scan">${ICON.scan.replace('stroke="#fff"','stroke="currentColor"')} Scan my card</button></div>
@@ -97,7 +97,7 @@ async function doAuth(){
     let si=await SB.auth.signInWithPassword({email,password:pw});
     if(si.error){
       const ok=await rpc('can_claim',{p_id:id,p_code:pw});
-      if(ok!==true)throw new Error('Wrong ID or PIN. Check your card, or ask your teacher.');
+      if(ok!==true){let ex=null;try{ex=await rpc('login_exists',{p_id:id})}catch(e){}throw new Error(ex===false?'ID '+id+' does not exist. Check the ID on your card. Teachers use their T-number (like T10).':'Wrong PIN for '+id+'. If you made your own PIN and forgot it, ask your teacher to reset it.')}
       const su=await SB.auth.signUp({email,password:pw});if(su.error)throw su.error;
       if(!su.data.session){const s2=await SB.auth.signInWithPassword({email,password:pw});if(s2.error)throw s2.error}
       let cl=await SB.rpc('claim_student',{p_id:id,p_code:pw});
