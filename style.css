@@ -106,3 +106,5 @@ html.still *{animation-play-state:paused!important}
 .chip.v{background:rgba(139,92,246,.2);color:#a78bfa}.btn.red{color:#f87171;border-color:rgba(248,113,113,.4)}.qrw{background:#fff;padding:14px;border-radius:18px;display:inline-block}
 .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 @media print{.noprint,.nav,.bgfx{display:none!important}body{background:#fff!important;color:#000!important}.pcard{break-inside:avoid;border:1px solid #999!important;background:#fff!important;color:#000!important}.pcards{grid-template-columns:repeat(3,1fr)}}
+/* Android GPU bug: a blurred (backdrop-filter) card inside a scale animation can vanish after the animation (game questions disappeared). Popped cards get no blur. */
+.card.pop,.pop .card{-webkit-backdrop-filter:none;backdrop-filter:none}
