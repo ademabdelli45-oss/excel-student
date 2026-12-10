@@ -47,6 +47,9 @@ main{min-height:0;display:grid;gap:1.2vw}
 .go{font-size:1.25em;min-height:3.2em;padding:0 1.6em}
 .danger{background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.45);box-shadow:none}
 .groups{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.9vw;align-content:start}
+.groups.dense{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:.6vw}.groups.dense .gc{font-size:.86em;padding:.7em .8em}.groups.dense .emo{font-size:1.6em}
+.groups.xdense{grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:.5vw}.groups.xdense .gc{font-size:.76em;padding:.55em .7em;border-radius:16px}.groups.xdense .emo{font-size:1.4em}.groups.xdense .band{display:none}.groups.xdense .bar3{margin-top:.5em}
+.players.dense .pl{font-size:1.1em}.players.xdense .pl{font-size:.92em;padding:.3em .8em .3em .3em}.players.xdense{gap:.45vw}
 .gc{position:relative;border-radius:22px;padding:1em;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 18%,#0b2230),#0a1c28);border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);transition:box-shadow .4s}
 .gc.new{animation:pop .5s var(--spring) both}
 .gc.fin{box-shadow:0 0 0 3px #fbbf24,0 0 30px rgba(251,191,36,.35)}
@@ -60,7 +63,7 @@ main{min-height:0;display:grid;gap:1.2vw}
 .bar3 i.half{background:linear-gradient(90deg,rgba(143,227,211,.55) 50%,rgba(255,255,255,.1) 50%)}
 .gc .band{display:inline-block;margin-top:.7em;font-size:.78em;font-weight:800;padding:.2em .7em;border-radius:99px;background:rgba(0,0,0,.3);color:var(--tx2)}
 .gc .who{font-size:1.12em}
-.medal{position:absolute;top:-.6em;left:-.4em;font-size:2em;animation:pop .6s var(--spring) both}
+.medal{font-size:1.7em;line-height:1;animation:pop .6s var(--spring) both}
 .side{display:grid;grid-template-rows:auto 1fr;gap:1.2vw;min-height:0}
 .feed{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.55vw}
 .fe{padding:.6em .9em;border-radius:14px;background:rgba(255,255,255,.05);border-left:4px solid var(--c,#8fe3d3);font-weight:700;animation:slide .45s var(--ease) both}
@@ -73,10 +76,10 @@ main{min-height:0;display:grid;gap:1.2vw}
 .mini{display:flex;align-items:center;gap:.8vw}.mini .qr{width:5.4vw;min-width:70px;padding:.35vw;border-radius:12px;box-shadow:none}
 .mini b{font-family:var(--disp);font-size:1.8em;letter-spacing:.1em}
 /* overlays */
-.ovl{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(2,8,13,.82);animation:rise .4s var(--ease) both}
-.pod{display:flex;align-items:flex-end;justify-content:center;gap:2vw;margin:3vw 0 2vw}
+.ovl{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(2,8,13,.86);animation:rise .4s var(--ease) both;overflow:auto;padding:2vh 0}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:2vw;margin:2vh 0 2vh}
 .pod div{text-align:center;width:16vw;min-width:150px}
-.pod .blk{border-radius:20px 20px 0 0;background:var(--grad);display:grid;place-items:start center;padding-top:1vw;font-family:var(--disp);font-weight:900;font-size:3vw;color:#fff;animation:grow 1s var(--spring) both}
+.pod .blk{border-radius:20px 20px 0 0;background:var(--grad);display:grid;place-items:start center;padding-top:1vh;font-family:var(--disp);font-weight:900;font-size:min(3vw,5vh);color:#fff;animation:grow 1s var(--spring) both}
 @keyframes grow{from{transform:scaleY(0);transform-origin:bottom}}
 .pod .nm{font-family:var(--disp);font-weight:900;font-size:1.8vw;margin-bottom:.6vw}.pod .ps{color:#fde68a;font-weight:800;font-size:1.3vw}
 .start{max-width:640px;margin:auto;text-align:center}
@@ -89,11 +92,11 @@ main{min-height:0;display:grid;gap:1.2vw}
 <div class="bg"><i></i><i></i><i></i></div><div class="net" id="net">Connection lost. Reconnecting…</div>
 <div id="root"></div><canvas class="conf" id="conf"></canvas>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="qr.js?v=1"></script><script src="content.js?v=1"></script><script src="common.js?v=1"></script>
+<script src="qr.js?v=1"></script><script src="content.js?v=2"></script><script src="common.js?v=2"></script>
 <script>
 let H=null;try{H=JSON.parse(localStorage.getItem('pu_host')||'null')}catch(e){}
 const urlS=(location.search.match(/[?&]s=(\d{4})/)||[])[1];if(H&&urlS&&H.id!==urlS)H=null;
-const D={s:null,players:[],acts:[],ev:[]};const UI={game:localStorage.getItem('pu_g')||'talk',size:+(localStorage.getItem('pu_sz')||2),mins:+(localStorage.getItem('pu_m')||8),tab:'players',sound:localStorage.getItem('pu_snd')!=='0'};
+const D={s:null,players:[],acts:[],ev:[],fin:[]};const UI={game:localStorage.getItem('pu_g')||'talk',size:+(localStorage.getItem('pu_sz')||2),mins:+(localStorage.getItem('pu_m')||8),tab:'players',sound:localStorage.getItem('pu_snd')!=='0'};
 const JOIN=new URL('./',location.href).href;
 const joinUrl=()=>JOIN+'?s='+H.id;
 function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}
@@ -105,16 +108,23 @@ function confetti(n){const c=$('#conf'),x=c.getContext('2d');c.width=innerWidth;
  (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore()});if(++t<260)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
 
 /* ---------- pairing: same level first, leftovers go to the nearest level (a lone top student joins the highest group), odd one makes a trio ---------- */
+/* Pairing: line students up by level (random order inside a level), then cut the line into groups whose sizes are
+   only `size` or `size+1` (or `size-1` when numbers force it), choosing the cuts that keep level gaps smallest.
+   Repeated partners from earlier rounds are avoided where possible. */
 function makeGroups(players,size,seed){
- const hist=JSON.parse(localStorage.getItem('pu_hist_'+H.id)||'{}');let best=null,bestScore=1e9;
- for(let tries=0;tries<40;tries++){const r=rnd(seed+tries*977);const by={};players.forEach(p=>(by[p.level]=by[p.level]||[]).push(p));
-  const groups=[],left=[];LEVELS.forEach(([k])=>{let a=shuffle(by[k]||[],r);while(a.length>=size)groups.push(a.splice(0,size));left.push(...a)});
-  left.reverse();/* leftovers pair from the top level down, so a lone high student meets the nearest level */
-  while(left.length>=size)groups.push(left.splice(0,size));
-  if(left.length){if(left.length>=2||!groups.length)groups.push(left.splice(0));else{const p=left[0],pi=LV_IDX[p.level];let bi=0,bd=1e9;groups.forEach((g,i)=>{const gi=Math.max(...g.map(x=>LV_IDX[x.level]));const d=Math.abs(gi-pi)*10-gi;if(d<bd){bd=d;bi=i}});groups[bi].push(p)}}
-  let score=0;groups.forEach(g=>{for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++)score+=hist[[g[i].id,g[j].id].sort().join('|')]||0});
-  if(score<bestScore){bestScore=score;best=groups}if(!score)break}
- return best.map(g=>({m:g.map(p=>p.id),b:BAND_OF[g.reduce((lo,p)=>LV_IDX[p.level]<LV_IDX[lo]?p.level:lo,g[0].level)]||'be',_p:g}))}
+ const hist=JSON.parse(localStorage.getItem('pu_hist_'+H.id)||'{}');const L=p=>LV_IDX[p.level]||0;const n=players.length;
+ if(n<=size+1||n<2)return [pack(players)];
+ let k=Math.floor(n/size),s0=size;if(n%size>k){k=Math.ceil(n/size);s0=size-1}
+ const sizes=[s0,s0+1];let best=null,bestCost=1e18;
+ for(let tries=0;tries<40;tries++){const r=rnd(seed+tries*977);
+  const line=[];LEVELS.forEach(([lk])=>line.push(...shuffle(players.filter(p=>p.level===lk),r)));
+  const cost=(a,b)=>{const g=line.slice(a,b);const sp=L(g[g.length-1])-L(g[0]);let c=sp*sp*100+(sp?10:0);for(let x=0;x<g.length;x++)for(let y=x+1;y<g.length;y++)c+=(hist[[g[x].id,g[y].id].sort().join('|')]||0)*30;return c};
+  const F=[...Array(n+1)].map(()=>Array(k+1).fill(1e18)),P=[...Array(n+1)].map(()=>Array(k+1).fill(-1));F[0][0]=0;
+  for(let i=1;i<=n;i++)for(let j=1;j<=k;j++)for(const s of sizes){const a=i-s;if(a<0||F[a][j-1]>=1e18)continue;const v=F[a][j-1]+cost(a,i);if(v<F[i][j]){F[i][j]=v;P[i][j]=a}}
+  if(F[n][k]<bestCost){bestCost=F[n][k];const gs=[];let i=n,j=k;while(j>0){const a=P[i][j];gs.unshift(line.slice(a,i));i=a;j--}best=gs}
+  if(bestCost===0)break}
+ return best.map(pack)}
+function pack(g){return {m:g.map(p=>p.id),b:BAND_OF[g.reduce((lo,p)=>LV_IDX[p.level]<LV_IDX[lo]?p.level:lo,g[0].level)]||'be',_p:g}}
 function remember(groups){const k='pu_hist_'+H.id,h=JSON.parse(localStorage.getItem(k)||'{}');groups.forEach(g=>{const m=g.m;for(let i=0;i<m.length;i++)for(let j=i+1;j<m.length;j++){const key=[m[i],m[j]].sort().join('|');h[key]=(h[key]||0)+1}});localStorage.setItem(k,JSON.stringify(h))}
 
 /* ---------- views ---------- */
@@ -135,16 +145,16 @@ function lobbyView(){const s=D.s,P=D.players.slice().sort((a,b)=>a.num-b.num);co
  return header()+`<main class="lobby"><section class="panel joinp"><div class="url" style="font-size:1.3em">Scan to join</div><div class="qr">${qrSvg(joinUrl())}</div><div class="mut" style="font-weight:700">or open <b style="color:var(--teal2)">${E(JOIN.replace(/^https?:\/\//,''))}</b> and type</div><div class="code">${H.id}</div></section>
  <section class="panel"><div class="ph"><h2>Players</h2><span class="cnt">${P.length}</span><span class="grow"></span>${D.s.round?`<button class="btn ghost" id="lbb">🏆 Leaderboard</button>`:''}</div>
  <div class="lvc">${LEVELS.filter(l=>cnt[l[0]]).map(l=>`<span style="--c:${LV_COLOR[l[0]]}">${l[2]} ${l[1]} · ${cnt[l[0]]}</span>`).join('')}</div>
- ${P.length?`<div class="players">${P.map(p=>`<div class="pl${SEEN.has(p.id)?'':' new'}" data-k="${p.id}" title="Click to remove" style="--c:${LV_COLOR[p.level]}"><i>${p.num}</i>${E(p.name)}${p.points?` <span class="mut sm">· ${p.points}</span>`:''}</div>`).join('')}</div>`:'<div class="empty"><div><div style="font-size:4em">📱</div>Waiting for students to scan the QR code…</div></div>'}</section></main>
+ ${P.length?`<div class="players ${P.length>32||innerHeight<800&&P.length>20?'xdense':P.length>18?'dense':''}">${P.map(p=>`<div class="pl${SEEN.has(p.id)?'':' new'}" data-k="${p.id}" title="Click to remove" style="--c:${LV_COLOR[p.level]}"><i>${p.num}</i>${E(p.name)}${p.points?` <span class="mut sm">· ${p.points}</span>`:''}</div>`).join('')}</div>`:'<div class="empty"><div><div style="font-size:4em">📱</div>Waiting for students to scan the QR code…</div></div>'}</section></main>
  <div class="dock">${gamePicker()}${setPicker()}<span class="sp"></span>${s.status==='ended'?'<button class="btn ghost" id="lbb2">🏆 Final results</button><button class="btn go" id="newg">✨ Start a new game</button>':(s.round?'<button class="btn ghost danger" id="end">End game</button>':'')+`<button class="btn go" id="pair" ${P.length<2?'disabled':''}>🎲 Pair up${s.round?' · Round '+(s.round+1):''}</button>`}</div>`}
 function roundView(){const s=D.s,G={};D.players.forEach(p=>{if(p.grp!=null)(G[p.grp]=G[p.grp]||[]).push(p)});
  const A=D.acts.filter(a=>a.round===s.round),fin=[];
  const cards=Object.keys(G).map(Number).sort((a,b)=>a-b).map(g=>{const ms=G[g].sort((a,b)=>(a.role||'').localeCompare(b.role||'')),[em,c]=team(g);
   const prog=[1,2,3].map(t=>{const n=A.filter(a=>a.grp===g&&a.task===t).length;return n>=ms.length?'on':n?'half':''});
-  const done=prog.every(x=>x==='on');const rk=done?(D.ev.find(e=>e.kind==='finish'&&e.data&&e.data.grp===g&&e.at>=s.round_at)||{}).data:null;
-  const gk='g'+s.round+'_'+g;return `<div class="gc ${done?'fin':''}${SEEN.has(gk)?'':' new'}" data-gk="${gk}" style="--c:${c}">${rk&&rk.rank?`<span class="medal">${['🥇','🥈','🥉'][rk.rank-1]}</span>`:''}<div class="top"><span class="emo">${em}</span><div class="who">${ms.map(p=>`<span>#${p.num} ${E(p.name)}</span>`).join('')}</div><span class="pts">${ms.reduce((t,p)=>t+p.points,0)}</span></div><div class="bar3">${prog.map(x=>`<i class="${x}"></i>`).join('')}</div><span class="band">${lvEmoji(ms[0].band)} ${E(lvName(ms[0].band||'be'))} tasks</span></div>`}).join('');
+  const done=prog.every(x=>x==='on');const rk=done?(D.fin.find(e=>e.data&&e.data.grp===g&&e.data.round===s.round)||D.fin.find(e=>e.data&&e.data.grp===g&&!e.data.round&&e.at>=s.round_at)||{}).data:null;
+  const gk='g'+s.round+'_'+g;return `<div class="gc ${done?'fin':''}${SEEN.has(gk)?'':' new'}" data-gk="${gk}" style="--c:${c}"><div class="top"><span class="emo">${em}</span><div class="who">${ms.map(p=>`<span>#${p.num} ${E(p.name)}</span>`).join('')}</div>${rk&&rk.rank?`<span class="medal">${['🥇','🥈','🥉'][rk.rank-1]}</span>`:''}<span class="pts">${ms.reduce((t,p)=>t+p.points,0)}</span></div><div class="bar3">${prog.map(x=>`<i class="${x}"></i>`).join('')}</div><span class="band">${lvEmoji(ms[0].band)} ${E(lvName(ms[0].band||'be'))} tasks</span></div>`}).join('');
  const waiting=D.players.filter(p=>p.grp==null);
- return header()+`<main class="round"><section class="panel"><div class="ph"><h2>${Object.keys(G).length} teams playing</h2><span class="grow"></span><span class="mut" style="font-weight:700">${D.acts.filter(a=>a.round===s.round).length?'':'Students are finding their partners…'}</span></div><div class="groups">${cards}</div>
+ return header()+`<main class="round"><section class="panel"><div class="ph"><h2>${Object.keys(G).length} teams playing</h2><span class="grow"></span><span class="mut" style="font-weight:700">${D.acts.filter(a=>a.round===s.round).length?'':'Students are finding their partners…'}</span></div><div class="groups ${Object.keys(G).length>15||innerHeight<800&&Object.keys(G).length>9?'xdense':Object.keys(G).length>8?'dense':''}">${cards}</div>
  ${waiting.length?`<div class="mut" style="margin-top:.8vw;font-weight:700">⏳ Next round: ${waiting.map(p=>'#'+p.num+' '+E(p.name)).join(', ')}</div>`:''}</section>
  <aside class="side"><section class="panel" style="padding:1vw"><div class="mini"><div class="qr">${qrSvg(joinUrl())}</div><div><div class="mut sm" style="font-weight:800">Late? Scan or type</div><b>${H.id}</b></div></div></section>
  <section class="panel"><div class="tabs"><button data-tab="feed" aria-pressed="${UI.tab==='feed'}">⚡ Live</button><button data-tab="players" aria-pressed="${UI.tab==='players'}">🏆 Top players</button><button data-tab="levels" aria-pressed="${UI.tab==='levels'}">📊 Levels</button></div><div id="side" style="flex:1;min-height:0;overflow:hidden">${sideHtml()}</div></section></aside></main>
@@ -152,10 +162,10 @@ function roundView(){const s=D.s,G={};D.players.forEach(p=>{if(p.grp!=null)(G[p.
 function sideHtml(){if(UI.tab==='feed')return `<div class="feed">${D.ev.slice(0,14).map(e=>{const ic={join:'👋',round:'🎲',task:'✅',win:'🏆',finish:'🏁'}[e.kind]||'•',c={join:'#38bdf8',round:'#c4b5fd',task:'#34d399',win:'#fbbf24',finish:'#f472b6'}[e.kind];return `<div class="fe" style="--c:${c}">${ic} ${E(e.kind==='join'?e.msg+' joined':e.msg)}</div>`}).join('')||'<div class="mut">Things will appear here as students play.</div>'}</div>`;
  if(UI.tab==='levels'){const L={};D.players.forEach(p=>{const x=L[p.level]=L[p.level]||{n:0,t:0};x.n++;x.t+=p.points});return `<div class="lb">${LEVELS.filter(l=>L[l[0]]).map(l=>({l,a:Math.round(L[l[0]].t/L[l[0]].n),n:L[l[0]].n})).sort((a,b)=>b.a-a.a).map((x,i)=>`<div class="lr" style="--c:${LV_COLOR[x.l[0]]}"><span class="r">${i+1}</span><i></i><span class="n">${x.l[2]} ${x.l[1]} <span class="mut sm">(${x.n})</span></span><span class="p">${x.a}</span></div>`).join('')}<div class="mut sm">Average points per student</div></div>`}
  return `<div class="lb">${D.players.slice().sort((a,b)=>b.points-a.points||a.num-b.num).slice(0,10).map((p,i)=>`<div class="lr" style="--c:${LV_COLOR[p.level]}"><span class="r">${i<3&&p.points>0?['🥇','🥈','🥉'][i]:i+1}</span><i></i><span class="n">${E(p.name)}</span><span class="p">${p.points}</span></div>`).join('')}</div>`}
-function podium(title){const T=D.players.slice().sort((a,b)=>b.points-a.points).slice(0,3);const o=[T[1],T[0],T[2]],h=[16,22,12],md=['🥈','🥇','🥉'];
- const d=document.createElement('div');d.className='ovl';d.innerHTML=`<div style="text-align:center;width:min(1100px,92vw)"><h1 style="font-size:4vw;font-weight:900">${E(title)}</h1><div class="pod">${o.map((p,i)=>p?`<div><div style="font-size:3.4vw">${md[i]}</div><div class="nm">${E(p.name)}</div><div class="ps">${p.points} pts</div><div class="blk" style="height:${h[i]}vw;margin-top:.8vw">${i===1?1:i===0?2:3}</div></div>`:'<div></div>').join('')}</div>
+function podium(title){const T=D.players.slice().sort((a,b)=>b.points-a.points).slice(0,3);const o=[T[1],T[0],T[2]],h=[18,26,13],md=['🥈','🥇','🥉'];
+ const d=document.createElement('div');d.className='ovl';d.innerHTML=`<div style="text-align:center;width:min(1100px,92vw)"><h1 style="font-size:min(4vw,7vh);font-weight:900">${E(title)}</h1><div class="pod">${o.map((p,i)=>p?`<div><div style="font-size:min(3.4vw,6vh)">${md[i]}</div><div class="nm">${E(p.name)}</div><div class="ps">${p.points} pts</div><div class="blk" style="height:${h[i]}vh;margin-top:.8vh">${i===1?1:i===0?2:3}</div></div>`:'<div></div>').join('')}</div>
  <div class="lb" style="max-width:700px;margin:0 auto;grid-template-columns:1fr 1fr">${D.players.slice().sort((a,b)=>b.points-a.points).slice(3,11).map((p,i)=>`<div class="lr" style="--c:${LV_COLOR[p.level]}"><span class="r">${i+4}</span><i></i><span class="n">${E(p.name)}</span><span class="p">${p.points}</span></div>`).join('')}</div>
- <button class="btn go" style="margin-top:2vw" id="cl">${D.s.status==='ended'?'Close':'Back to lobby'}</button></div>`;document.body.appendChild(d);d.querySelector('#cl').onclick=()=>d.remove();chime();confetti(220)}
+ <button class="btn go" style="margin-top:2.5vh" id="cl">${D.s.status==='ended'?'Close':'Back to lobby'}</button></div>`;document.body.appendChild(d);d.querySelector('#cl').onclick=()=>d.remove();chime();confetti(220)}
 
 /* ---------- render ---------- */
 let SIG='',lastJoin=0;const SEEN=new Set();
@@ -182,18 +192,18 @@ async function pairUp(){const b=$('#pair');const P=D.players.slice();if(P.length
  try{await rpc('live_pair',{p_sid:H.id,p_key:H.key,p_game:game,p_seed:seed,p_groups:groups.map(g=>({m:g.m,b:g.b}))});remember(groups);
   await rpc('live_timer',{p_sid:H.id,p_key:H.key,p_secs:UI.mins*60});chime();await sync(true)}
  catch(e){b.disabled=false;b.textContent='🎲 Pair up';toast('Could not pair. Check the internet and try again.')}}
-function tick(){const el=$('#tm');if(!el||!D.s||!D.s.secs)return;const left=D.s.secs-(Date.now()-new Date(D.s.round_at).getTime())/1000;el.textContent=fmtT(left);el.classList.toggle('low',left<60&&left>0);if(left<=0&&!D.beeped){D.beeped=D.s.round;snd(440,.5,'square');setTimeout(()=>snd(330,.7,'square'),500)}}
+function tick(){const el=$('#tm');if(!el||!D.s||!D.s.secs)return;const left=D.s.secs-(Date.now()-new Date(D.s.round_at).getTime())/1000;el.textContent=fmtT(left);el.classList.toggle('low',left<60);if(left<=0&&D.beeped!==D.s.round){D.beeped=D.s.round;snd(440,.5,'square');setTimeout(()=>snd(330,.7,'square'),500)}}
 setInterval(tick,1000);
 
 /* ---------- data ---------- */
 let syncing=false,again=false;
 async function sync(force){if(!H)return;if(syncing){again=true;return}syncing=true;
- try{const [s,p,e]=await Promise.all([SB.from('live_sessions').select('*').eq('id',H.id).maybeSingle(),SB.from('live_players').select('id,name,level,num,grp,role,band,points,done,joined_at').eq('session_id',H.id),SB.from('live_events').select('id,kind,msg,data,at').eq('session_id',H.id).order('id',{ascending:false}).limit(40)]);
+ try{const [s,p,e,f]=await Promise.all([SB.from('live_sessions').select('*').eq('id',H.id).maybeSingle(),SB.from('live_players').select('id,name,level,num,grp,role,band,points,done,joined_at').eq('session_id',H.id),SB.from('live_events').select('id,kind,msg,data,at').eq('session_id',H.id).order('id',{ascending:false}).limit(40),SB.from('live_events').select('id,kind,msg,data,at').eq('session_id',H.id).eq('kind','finish').order('id',{ascending:false}).limit(60)]);
   if(s.error||p.error)throw new Error('net');if(!s.data){localStorage.removeItem('pu_host');H=null;history.replaceState(null,'',location.pathname);startView();return}
-  const prevN=D.players.length,prevRound=D.s&&D.s.round;D.s=s.data;D.players=p.data||[];D.ev=e.data||D.ev;
+  const prevN=D.players.length,prevRound=D.s&&D.s.round;D.s=s.data;D.players=p.data||[];D.ev=e.data||D.ev;if(f&&!f.error)D.fin=f.data||[];
   if(D.s.status==='paired'){const a=await SB.from('live_acts').select('round,grp,task,player_id').eq('session_id',H.id).eq('round',D.s.round);if(!a.error)D.acts=a.data||[]}
   if(prevRound!=null&&D.players.length>prevN&&Date.now()-lastJoin>250){lastJoin=Date.now();snd(520+Math.random()*300,.18)}
-  const nf=D.ev.filter(x=>x.kind==='finish'&&x.id>(D.lastFin||0));if(D.lastFin!=null&&nf.length)chime();D.lastFin=Math.max(D.lastFin||0,...D.ev.filter(x=>x.kind==='finish').map(x=>x.id),0);
+  const nf=D.fin.filter(x=>x.id>(D.lastFin||0));if(D.lastFin!=null&&nf.length)chime();D.lastFin=Math.max(D.lastFin||0,...D.fin.map(x=>x.id),0);
   netState(true);render(force)}
  catch(err){netState(false)}finally{syncing=false;if(again){again=false;setTimeout(sync,150)}}}
 let deb;const kick=()=>{clearTimeout(deb);deb=setTimeout(sync,150)};
