@@ -40,6 +40,9 @@ body{min-height:100dvh}
 .tm.low{background:#7f1d1d;color:#fecaca}
 .teamline{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);margin-bottom:12px;font-weight:700}
 .teamline .e{font-size:26px}
+.teamline .grow{flex:1;min-width:0;overflow-wrap:anywhere}.tgl{flex-shrink:0}
+h1,h2,.mate span{overflow-wrap:anywhere}
+body{overflow-x:hidden}
 .task{position:relative;margin-top:12px;padding:16px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(18,44,58,.95),rgba(10,28,40,.95));transition:opacity .3s}
 .task.lock{opacity:.4}.task.done{opacity:.75}
 .task .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--grad);font-family:var(--disp);font-weight:900;margin-right:8px}
@@ -63,7 +66,7 @@ body{min-height:100dvh}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="content.js?v=2"></script><script src="common.js?v=2"></script>
 <script>
-const SID=((location.search.match(/[?&]s=(\d{4})/)||[])[1])||'';
+const SID=((location.search.match(/[?&]s=(\d{4})(?:&|$)/)||[])[1])||'';
 const LSK='pu_me_'+SID;let ME=null;try{ME=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}
 const D={s:null,players:[],acts:[]};let VIEW='',SIG='',CD=false,myLvl=localStorage.getItem('pu_lvl')||'',TR=localStorage.getItem('pu_tr')!=='0';
 const roundKey=()=>'pu_seen_'+SID,foundKey=r=>'pu_found_'+SID+'_'+r;
@@ -84,12 +87,12 @@ function joinView(msg){VIEW='join';const nm=localStorage.getItem('pu_name')||'';
  <p class="center mut sm" style="margin-top:16px">Not sure of your level? Choose the one on your class name.</p>`;
  $$('.lv button').forEach(b=>b.onclick=()=>{myLvl=b.dataset.l;$$('.lv button').forEach(x=>x.setAttribute('aria-pressed',x===b));buzz(8)});
  $('#jn').onclick=join;$('#nm').onkeydown=e=>{if(e.key==='Enter')join()}}
-async function join(){const n=$('#nm').value.trim();if(n.length<2){$('#er').textContent='Type your name';return}if(!myLvl){$('#er').textContent='Choose your level';return}
- const b=$('#jn');b.disabled=true;b.textContent='Joining…';wake();
+let joining=false;async function join(){if(joining)return;const n=$('#nm').value.trim();if(n.length<2){$('#er').textContent=n?'Your name needs at least 2 letters':'Type your name';return}if(!myLvl){$('#er').textContent='Choose your level';return}
+ const b=$('#jn');joining=true;b.disabled=true;b.textContent='Joining…';wake();
  try{const r=await rpc('live_join',{p_sid:SID,p_name:n,p_level:myLvl});if(r.error)throw new Error(r.error);
-  ME={id:r.id,key:r.key,num:r.num};localStorage.setItem(LSK,JSON.stringify(ME));localStorage.setItem('pu_name',n);localStorage.setItem('pu_lvl',myLvl);
+  ME={id:r.id,key:r.key,num:r.num,c:D.s&&D.s.created_at};localStorage.setItem(LSK,JSON.stringify(ME));localStorage.setItem('pu_name',n);localStorage.setItem('pu_lvl',myLvl);
   localStorage.setItem(roundKey(),String((D.s&&D.s.round)||0));buzz([20,40,20]);await sync(true)}
- catch(e){b.disabled=false;b.textContent='Join the game';$('#er').textContent=/not open/i.test(e.message)?'This game has ended or the code is wrong.':'Could not join. Check your internet and try again.'}}
+ catch(e){joining=false;b.disabled=false;b.textContent='Join the game';$('#er').textContent=/not open/i.test(e.message)?'This game has ended or the code is wrong.':'Could not join. Check your internet and try again.'}}
 function lobbyView(m){const c=LV_COLOR[m.level]||'#4cb7a5',late=D.s.status==='paired'&&m.grp==null;
  return `<div class="center rise" style="padding-top:4vh"><div class="chip">${lvEmoji(m.level)} ${E(lvName(m.level))}</div>
  <div class="num" style="--c:${c}">${m.num}</div><h1 style="font-size:28px">Hi ${E(m.name)}!</h1>
@@ -99,15 +102,15 @@ function lobbyView(m){const c=LV_COLOR[m.level]||'#4cb7a5',late=D.s.status==='pa
 function findView(m){const ms=mates(m),others=ms.filter(x=>x.id!==m.id),[em,c]=team(m.grp);
  return `<div class="reveal" style="--c:${c}"><div class="emo">${em}</div><h2>Find your ${others.length>1?'team':'partner'}!</h2><p class="mut" style="font-size:17px;margin:0">Hold your phone up high so they see ${em}</p>
  <div class="mates">${others.length?others.map(o=>`<div class="mate rise" style="--c:${c}"><b>#${o.num}</b><span>${E(o.name)}</span></div>`).join(''):'<div class="mate" style="--c:'+c+'"><span>Waiting for a partner…</span></div>'}</div>
- <p style="font-weight:800;margin:0 0 18px">You are <b style="font-size:22px">#${m.num}</b> · role ${m.role||'A'}</p>
+ <p style="font-weight:800;margin:0 0 18px">You are <b style="font-size:22px">#${m.num}</b>${(GAMES[D.s.game]||{}).mode==='done'&&others.length?' · role '+(m.role||'A'):''}</p>
  <button class="btn" id="fd" style="min-width:260px;font-size:20px">✋ We found each other</button></div>`}
 function taskHtml(m){const s=D.s,g=GAMES[s.game]||GAMES.talk,ms=mates(m),others=ms.filter(x=>x.id!==m.id),set=pickSet(s.game,m.band||BAND_OF[m.level]||'be',s.seed,m.grp),[em,c]=team(m.grp);
  const A=D.acts.filter(a=>a.round===s.round&&a.grp===m.grp);
  const st=[1,2,3].map(t=>{const by=A.filter(a=>a.task===t);return{t,n:by.length,mine:by.some(a=>a.player_id===m.id),done:by.length>=ms.length}});
  const cur=(st.find(x=>!x.done)||{t:4}).t,names=others.map(o=>o.name).join(' & ')||'your partner';
  const actions=t=>{const x=st[t-1];if(x.mine)return `<div class="wait">Waiting for ${E(others.filter(o=>!A.some(a=>a.task===t&&a.player_id===o.id)).map(o=>o.name).join(' & ')||'your team')} <span class="dots"><span></span><span></span><span></span></span></div>`;
-  if(g.mode==='rate')return `<p class="mut sm" style="margin:14px 0 0">When ${E(names)} has answered, rate the answer:</p><div class="acts two"><button class="act yes" data-a="yes">👍 Great answer</button><button class="act no" data-a="no">🤏 Almost</button></div>`;
-  if(g.mode==='win')return `<p class="mut sm" style="margin:14px 0 0">Who won this one? Both of you vote.</p><div class="acts ${ms.length===2?'two':''}">${ms.map(p=>`<button class="act" data-a="${p.id}">🏆 ${E(p.id===m.id?'Me':p.name)}</button>`).join('')}</div>`;
+  if(g.mode==='rate')return `<p class="mut sm" style="margin:14px 0 0">When ${E(names)} ${others.length>1?'have':'has'} answered, rate the answer:</p><div class="acts two"><button class="act yes" data-a="yes">👍 Great answer</button><button class="act no" data-a="no">🤏 Almost</button></div>`;
+  if(g.mode==='win')return `<p class="mut sm" style="margin:14px 0 0">Who won this one? Everyone votes honestly. If you don’t agree, everyone gets 5 points.</p><div class="acts ${ms.length===2?'two':''}">${ms.map(p=>`<button class="act" data-a="${p.id}">🏆 ${E(p.id===m.id?'Me':p.name)}</button>`).join('')}</div>`;
   return `<div class="acts"><button class="act go" data-a="ok">✅ We did it!</button></div>`};
  const myRole=g.mode==='done'&&ms.length>1?` · you are <b>${m.role}</b>`:'';
  const head=`<div class="top"><div class="g">${g.i}</div><div class="grow"><h2>${E(g.n)}</h2><div class="mut sm">Round ${s.round}</div></div><span class="tm" id="tm"></span></div>
@@ -120,15 +123,17 @@ function taskHtml(m){const s=D.s,g=GAMES[s.game]||GAMES.talk,ms=mates(m),others=
 function rank(m){return 1+D.players.filter(p=>p.points>m.points).length}
 function endView(m){const top=D.players.slice().sort((a,b)=>b.points-a.points).slice(0,3);
  return `<div class="center rise" style="padding-top:4vh"><div style="font-size:64px">🏁</div><h1 style="font-size:30px">Game over!</h1><div class="pts" style="margin-top:10px">${m.points}</div><div class="mut" style="font-weight:700">points · you finished <b>#${rank(m)}</b> of ${D.players.length}</div>
- <div class="card" style="margin-top:22px;text-align:left">${top.map((p,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:8px 0"><span style="font-size:26px">${['🥇','🥈','🥉'][i]}</span><b class="grow" style="flex:1">${E(p.name)}</b><b>${p.points}</b></div>`).join('')}</div>
+ <div class="card" style="margin-top:22px;text-align:left">${top.map((p,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:8px 0"><span style="font-size:26px">${['🥇','🥈','🥉'][i]}</span><b class="grow" style="flex:1;min-width:0;overflow-wrap:anywhere">${E(p.name)}</b><b style="flex-shrink:0">${p.points}</b></div>`).join('')}</div>
  <p class="mut" style="margin-top:18px">Thanks for playing. See you next Activity Hour!</p></div>`}
 
 /* ---------- render ---------- */
 function render(force){
  if(!SID)return VIEW!=='code'&&codeView();
  if(!D.s){if(VIEW!=='load'){VIEW='load';$('#app').innerHTML='<div class="center" style="padding-top:30vh"><div class="dots"><span></span><span></span><span></span></div></div>'}return}
+ if(ME&&ME.c&&D.s.created_at&&ME.c!==D.s.created_at){ME=null;localStorage.removeItem(LSK);[roundKey()].forEach(k=>localStorage.removeItem(k));for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('pu_found_'+SID+'_')===0){localStorage.removeItem(k);i--}}}
+ if(D.missing){VIEW='x';$('#app').innerHTML=`<div class="center rise" style="padding-top:22vh"><div style="font-size:60px">🔎</div><h1>No game with code ${E(SID)}</h1><p class="mut">Check the code on the big screen.</p><a class="btn" href="./" style="margin-top:14px;text-decoration:none">Type the code again</a></div>`;return}
  const m=me();
- if(!m){if(ME&&D.loaded){ME=null;localStorage.removeItem(LSK);toast('You were removed from the game. Join again.')}if(D.s.status==='ended'){VIEW='x';$('#app').innerHTML='<div class="center rise" style="padding-top:25vh"><div style="font-size:60px">🏁</div><h1>This game has ended</h1><p class="mut">Ask your teacher for the new code.</p></div>';return}if(VIEW!=='join')joinView();return}
+ if(!m){if(ME&&D.loaded){ME=null;localStorage.removeItem(LSK);toast('You were removed from the game. Join again.',4000)}if(D.s.status==='ended'){VIEW='x';$('#app').innerHTML='<div class="center rise" style="padding-top:25vh"><div style="font-size:60px">🏁</div><h1>This game has ended</h1><p class="mut">Ask your teacher for the new code.</p></div>';return}if(VIEW!=='join')joinView();return}
  const s=D.s,seen=+localStorage.getItem(roundKey())||0;
  if(s.status==='paired'&&m.grp!=null&&s.round>seen&&!CD){localStorage.setItem(roundKey(),String(s.round));return countdown()}
  if(CD)return;
@@ -147,7 +152,7 @@ async function act(b){const m=me(),s=D.s,g=GAMES[s.game]||GAMES.talk,t=+b.closes
  const kind=g.mode==='rate'?'rate':g.mode==='win'?'win':'done';
  try{const r=await rpc('live_act',{p_pid:m.id,p_key:ME.key,p_task:t,p_kind:kind,p_val:v});if(r&&r.error)toast(r.error);
   D.acts.push({round:s.round,grp:m.grp,task:t,player_id:m.id});if(r&&r.complete){buzz([20,50,30]);}render(true);sync()}
- catch(e){$$('[data-a]').forEach(x=>x.disabled=false);toast('Not sent. Check your internet and tap again.')}}
+ catch(e){await sync();const got=D.acts.some(a=>a.round===s.round&&a.task===t&&a.player_id===m.id);if(got){render(true);return}$$('[data-a]').forEach(x=>x.disabled=false);toast('Not sent. Check your internet and tap again.')}}
 function countdown(){CD=true;buzz(30);$('#ov').innerHTML='';let n=5;const o=document.createElement('div');o.className='cd';document.body.appendChild(o);
  const step=()=>{if(n===0){o.remove();CD=false;buzz([40,60,40]);render(true);return}o.innerHTML=`<b>${n}</b><p>Get ready to find your partner</p>`;buzz(20);n--;setTimeout(step,1000)};step()}
 function tick(){const el=$('#tm');if(!el||!D.s)return;const s=D.s;if(!s.secs||!s.round_at){el.style.display='none';return}
@@ -159,7 +164,7 @@ let syncing=false,again=false;D.skew=0;
 async function sync(force){if(!SID)return;if(syncing){again=true;return}syncing=true;
  try{const t0=Date.now();const [s,p]=await Promise.all([SB.from('live_sessions').select('*').eq('id',SID).maybeSingle(),SB.from('live_players').select('id,name,level,num,grp,role,band,points,done').eq('session_id',SID)]);
   if(s.error||p.error)throw new Error('net');
-  if(!s.data){D.s={status:'ended',round:0};D.players=[];D.loaded=true;netState(true);render(force);return}
+  if(!s.data){D.s={status:'ended',round:0};D.missing=true;D.players=[];D.loaded=true;netState(true);render(force);return}D.missing=false;
   D.s=s.data;D.players=p.data||[];
   const m=me();if(m&&m.grp!=null&&D.s.status==='paired'){const a=await SB.from('live_acts').select('round,grp,task,player_id').eq('session_id',SID).eq('round',D.s.round).eq('grp',m.grp);if(!a.error)D.acts=a.data||[]}
   D.loaded=true;netState(true);render(force)}
