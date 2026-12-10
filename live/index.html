@@ -1,0 +1,178 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#040d14"><title>Pair Up · Excel</title>
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="preconnect" href="https://skmdfluinkkdgyzgvuph.supabase.co" crossorigin>
+<link rel="stylesheet" href="live.css?v=1">
+<style>
+body{min-height:100dvh}
+.wrap{max-width:520px;margin:0 auto;padding:max(26px,env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+.logo{display:block;width:150px;margin:6px auto 2px;opacity:.95}
+.hero{text-align:center;margin:8px 0 18px}.hero h1{font-size:34px;font-weight:900;background:linear-gradient(90deg,#8fe3d3,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:4px 0 0;color:var(--tx2)}
+.lv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lv button{min-height:62px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);display:flex;align-items:center;gap:10px;padding:0 14px;font-weight:800;text-align:left;font-size:15px;transition:all .2s var(--ease)}
+.lv button i{font-style:normal;font-size:22px}
+.lv button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.big{font-family:var(--disp);font-weight:900;line-height:1}
+.num{width:190px;height:190px;margin:14px auto;border-radius:50%;display:grid;place-items:center;font-size:96px;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.25),transparent 55%),var(--c);color:#04121a;box-shadow:0 0 0 10px color-mix(in srgb,var(--c) 22%,transparent),0 25px 60px rgba(0,0,0,.45);animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.04)}}
+.center{text-align:center}
+.dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal2);margin:0 3px;animation:blink 1.4s infinite both}.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+/* countdown */
+.cd{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle,#0d3341,#040d14 70%)}
+.cd b{font-family:var(--disp);font-size:46vw;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;animation:cdn 1s var(--ease) both}
+@keyframes cdn{0%{transform:scale(2.2);opacity:0}25%{opacity:1}100%{transform:scale(.7);opacity:0}}
+.cd p{position:absolute;bottom:14vh;left:0;right:0;text-align:center;font-weight:800;color:var(--tx2);letter-spacing:.1em;text-transform:uppercase}
+/* reveal */
+.reveal{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 55%,#040d14),#040d14 75%)}
+.reveal .emo{font-size:120px;line-height:1;animation:pop .7s var(--spring) both}
+.reveal h2{font-size:30px;margin:10px 0 4px}
+.mates{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:18px 0 26px}
+.mate{min-width:120px;padding:14px 16px;border-radius:20px;background:rgba(4,13,20,.55);border:2px solid var(--c)}
+.mate b{display:block;font-family:var(--disp);font-size:52px;line-height:1}
+.mate span{font-weight:800}
+/* tasks */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top .g{font-size:30px}.top h2{font-size:21px}.top .grow{flex:1;min-width:0}
+.tm{font-family:var(--disp);font-weight:800;font-size:18px;padding:6px 12px;border-radius:12px;background:var(--glass2)}
+.tm.low{background:#7f1d1d;color:#fecaca}
+.teamline{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);margin-bottom:12px;font-weight:700}
+.teamline .e{font-size:26px}
+.task{position:relative;margin-top:12px;padding:16px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(18,44,58,.95),rgba(10,28,40,.95));transition:opacity .3s}
+.task.lock{opacity:.4}.task.done{opacity:.75}
+.task .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--grad);font-family:var(--disp);font-weight:900;margin-right:8px}
+.task.done .n{background:var(--green);color:#04121a}
+.task .en{font-family:var(--disp);font-size:20px;font-weight:700;line-height:1.3;margin-top:8px}
+.task .ex{margin-top:8px;padding:8px 12px;border-radius:12px;background:rgba(143,227,211,.1);color:var(--teal2);font-weight:600;font-style:italic}
+.task .tr{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:grid;gap:6px;color:var(--tx2);font-size:15px}
+.acts{display:grid;gap:10px;margin-top:14px}
+.acts.two{grid-template-columns:1fr 1fr}
+.act{min-height:60px;border-radius:16px;font-weight:800;font-size:17px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);transition:transform .15s var(--spring)}
+.act:active{transform:scale(.95)}
+.act.yes{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.14)}.act.no{border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.1)}
+.act.go{background:var(--grad);border:0;color:#fff}
+.wait{margin-top:14px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);text-align:center;color:var(--tx2);font-weight:700}
+.pts{font-family:var(--disp);font-size:64px;font-weight:900;background:linear-gradient(90deg,#fbbf24,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tgl{font-size:12px;font-weight:800;color:var(--tx3);padding:6px 10px;border-radius:10px;border:1px solid var(--line)}
+.err{color:var(--red);font-weight:700;margin-top:10px;min-height:20px}
+</style></head><body>
+<div class="bg"><i></i><i></i><i></i></div><div class="net" id="net">Reconnecting… keep this page open</div>
+<main class="wrap" id="app"></main><div id="ov"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="content.js?v=1"></script><script src="common.js?v=1"></script>
+<script>
+const SID=((location.search.match(/[?&]s=(\d{4})/)||[])[1])||'';
+const LSK='pu_me_'+SID;let ME=null;try{ME=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}
+const D={s:null,players:[],acts:[]};let VIEW='',SIG='',CD=false,myLvl=localStorage.getItem('pu_lvl')||'',TR=localStorage.getItem('pu_tr')!=='0';
+const roundKey=()=>'pu_seen_'+SID,foundKey=r=>'pu_found_'+SID+'_'+r;
+function me(){return ME&&D.players.find(p=>p.id===ME.id)}
+function mates(m){return D.players.filter(p=>p.grp===m.grp&&p.grp!=null).sort((a,b)=>(a.role||'').localeCompare(b.role||''))}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let wl=null;async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
+
+/* ---------- views ---------- */
+function codeView(){VIEW='code';$('#app').innerHTML=`<img class="logo" src="../logo_white.png" alt="Excel"><div class="hero rise"><h1>Pair Up</h1><p>Activity Hour · speak, team up, win</p></div>
+ <div class="card rise"><span class="lbl" style="margin-top:0">Game code</span><input id="cd" class="inp" inputmode="numeric" maxlength="4" placeholder="4 digits on the big screen" style="font-size:26px;letter-spacing:.3em;text-align:center"><button id="go" class="btn full" style="margin-top:14px">Continue</button></div>`;
+ const go=()=>{const v=$('#cd').value.replace(/\D/g,'');if(v.length===4)location.href='?s='+v;else toast('Type the 4-digit code')};$('#go').onclick=go;$('#cd').onkeydown=e=>{if(e.key==='Enter')go()}}
+function joinView(msg){VIEW='join';const nm=localStorage.getItem('pu_name')||'';
+ $('#app').innerHTML=`<img class="logo" src="../logo_white.png" alt="Excel"><div class="hero rise"><h1>Pair Up</h1><p>Game <b>${SID}</b> · ${E((D.s&&D.s.title)||'Activity Hour')}</p></div>
+ <div class="card rise"><span class="lbl" style="margin-top:0">Your name</span><input id="nm" class="inp" maxlength="24" autocomplete="given-name" placeholder="First name" value="${E(nm)}">
+ <span class="lbl">Your level</span><div class="lv">${LEVELS.map(l=>`<button data-l="${l[0]}" style="--c:${LV_COLOR[l[0]]}" aria-pressed="${myLvl===l[0]}"><i>${l[2]}</i>${l[1]}</button>`).join('')}</div>
+ <div class="err" id="er">${E(msg||'')}</div><button id="jn" class="btn full" style="margin-top:6px">Join the game</button></div>
+ <p class="center mut sm" style="margin-top:16px">Not sure of your level? Choose the one on your class name.</p>`;
+ $$('.lv button').forEach(b=>b.onclick=()=>{myLvl=b.dataset.l;$$('.lv button').forEach(x=>x.setAttribute('aria-pressed',x===b));buzz(8)});
+ $('#jn').onclick=join;$('#nm').onkeydown=e=>{if(e.key==='Enter')join()}}
+async function join(){const n=$('#nm').value.trim();if(n.length<2){$('#er').textContent='Type your name';return}if(!myLvl){$('#er').textContent='Choose your level';return}
+ const b=$('#jn');b.disabled=true;b.textContent='Joining…';wake();
+ try{const r=await rpc('live_join',{p_sid:SID,p_name:n,p_level:myLvl});if(r.error)throw new Error(r.error);
+  ME={id:r.id,key:r.key,num:r.num};localStorage.setItem(LSK,JSON.stringify(ME));localStorage.setItem('pu_name',n);localStorage.setItem('pu_lvl',myLvl);
+  localStorage.setItem(roundKey(),String((D.s&&D.s.round)||0));buzz([20,40,20]);await sync(true)}
+ catch(e){b.disabled=false;b.textContent='Join the game';$('#er').textContent=/not open/i.test(e.message)?'This game has ended or the code is wrong.':'Could not join. Check your internet and try again.'}}
+function lobbyView(m){const c=LV_COLOR[m.level]||'#4cb7a5',late=D.s.status==='paired'&&m.grp==null;
+ return `<div class="center rise" style="padding-top:4vh"><div class="chip">${lvEmoji(m.level)} ${E(lvName(m.level))}</div>
+ <div class="num" style="--c:${c}">${m.num}</div><h1 style="font-size:28px">Hi ${E(m.name)}!</h1>
+ <p class="mut" style="font-size:17px;margin:8px 0 22px">${late?'A round is already running.<br>You will play in the <b>next round</b>.':'You are number <b>'+m.num+'</b>.<br>Look at the big screen and wait for your teacher.'}</p>
+ <div class="dots"><span></span><span></span><span></span></div>
+ <p class="mut sm" style="margin-top:26px">${D.players.length} player${D.players.length===1?'':'s'} in the game · ${m.points} pts</p></div>`}
+function findView(m){const ms=mates(m),others=ms.filter(x=>x.id!==m.id),[em,c]=team(m.grp);
+ return `<div class="reveal" style="--c:${c}"><div class="emo">${em}</div><h2>Find your ${others.length>1?'team':'partner'}!</h2><p class="mut" style="font-size:17px;margin:0">Hold your phone up high so they see ${em}</p>
+ <div class="mates">${others.length?others.map(o=>`<div class="mate rise" style="--c:${c}"><b>#${o.num}</b><span>${E(o.name)}</span></div>`).join(''):'<div class="mate" style="--c:'+c+'"><span>Waiting for a partner…</span></div>'}</div>
+ <p style="font-weight:800;margin:0 0 18px">You are <b style="font-size:22px">#${m.num}</b> · role ${m.role||'A'}</p>
+ <button class="btn" id="fd" style="min-width:260px;font-size:20px">✋ We found each other</button></div>`}
+function taskHtml(m){const s=D.s,g=GAMES[s.game]||GAMES.talk,ms=mates(m),others=ms.filter(x=>x.id!==m.id),set=pickSet(s.game,m.band||BAND_OF[m.level]||'be',s.seed,m.grp),[em,c]=team(m.grp);
+ const A=D.acts.filter(a=>a.round===s.round&&a.grp===m.grp);
+ const st=[1,2,3].map(t=>{const by=A.filter(a=>a.task===t);return{t,n:by.length,mine:by.some(a=>a.player_id===m.id),done:by.length>=ms.length}});
+ const cur=(st.find(x=>!x.done)||{t:4}).t,names=others.map(o=>o.name).join(' & ')||'your partner';
+ const actions=t=>{const x=st[t-1];if(x.mine)return `<div class="wait">Waiting for ${E(others.filter(o=>!A.some(a=>a.task===t&&a.player_id===o.id)).map(o=>o.name).join(' & ')||'your team')} <span class="dots"><span></span><span></span><span></span></span></div>`;
+  if(g.mode==='rate')return `<p class="mut sm" style="margin:14px 0 0">When ${E(names)} has answered, rate the answer:</p><div class="acts two"><button class="act yes" data-a="yes">👍 Great answer</button><button class="act no" data-a="no">🤏 Almost</button></div>`;
+  if(g.mode==='win')return `<p class="mut sm" style="margin:14px 0 0">Who won this one? Both of you vote.</p><div class="acts ${ms.length===2?'two':''}">${ms.map(p=>`<button class="act" data-a="${p.id}">🏆 ${E(p.id===m.id?'Me':p.name)}</button>`).join('')}</div>`;
+  return `<div class="acts"><button class="act go" data-a="ok">✅ We did it!</button></div>`};
+ const myRole=g.mode==='done'&&ms.length>1?` · you are <b>${m.role}</b>`:'';
+ const head=`<div class="top"><div class="g">${g.i}</div><div class="grow"><h2>${E(g.n)}</h2><div class="mut sm">Round ${s.round}</div></div><span class="tm" id="tm"></span></div>
+  <div class="teamline" style="--c:${c}"><span class="e">${em}</span><span class="grow">With ${others.map(o=>'<b>#'+o.num+' '+E(o.name)+'</b>').join(' & ')||'…'}<br><span class="mut sm">You are #${m.num}${myRole}</span></span><button class="tgl" id="tg" title="Arabic / Chinese help">${TR?'عربي/中文 ✓':'عربي/中文'}</button></div>
+  <div class="card" style="padding:12px 14px;font-size:14px"><b>How to play:</b> <span class="mut">${E(g.d)}</span>${TR?`<div class="ar" style="margin-top:6px;color:var(--tx2)">${E(g.dar)}</div><div class="zh" style="margin-top:4px;color:var(--tx2)">${E(g.dzh)}</div>`:''}</div>`;
+ if(cur>3)return head+`<div class="card center pop" style="margin-top:14px;padding:26px 18px"><div style="font-size:56px">🎉</div><h2 style="font-size:28px">Round complete!</h2><div class="pts">${m.points}</div><div class="mut" style="font-weight:700">points · you are <b>#${rank(m)}</b> of ${D.players.length}</div><p class="mut" style="margin:16px 0 0">Great work! Look at the big screen for the leaderboard.</p></div>`;
+ return head+set.map((tk,i)=>{const t=i+1,x=st[i],cls=x.done?'done':t===cur?'':'lock';return `<div class="task ${cls} ${t===cur?'rise':''}" data-t="${t}"><div><span class="n">${x.done?'✓':t}</span><b class="mut sm">${x.done?'Done':t===cur?'Now':'Next'}</b></div>
+  <div class="en">${E(tk[0])}</div>${tk[3]&&t===cur?`<div class="ex">${E(tk[3])}</div>`:''}
+  ${TR&&t===cur?`<div class="tr"><div class="ar">${E(tk[1])}</div><div class="zh">${E(tk[2])}</div></div>`:''}${t===cur?actions(t):''}</div>`}).join('')}
+function rank(m){return 1+D.players.filter(p=>p.points>m.points).length}
+function endView(m){const top=D.players.slice().sort((a,b)=>b.points-a.points).slice(0,3);
+ return `<div class="center rise" style="padding-top:4vh"><div style="font-size:64px">🏁</div><h1 style="font-size:30px">Game over!</h1><div class="pts" style="margin-top:10px">${m.points}</div><div class="mut" style="font-weight:700">points · you finished <b>#${rank(m)}</b> of ${D.players.length}</div>
+ <div class="card" style="margin-top:22px;text-align:left">${top.map((p,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:8px 0"><span style="font-size:26px">${['🥇','🥈','🥉'][i]}</span><b class="grow" style="flex:1">${E(p.name)}</b><b>${p.points}</b></div>`).join('')}</div>
+ <p class="mut" style="margin-top:18px">Thanks for playing. See you next Activity Hour!</p></div>`}
+
+/* ---------- render ---------- */
+function render(force){
+ if(!SID)return VIEW!=='code'&&codeView();
+ if(!D.s){if(VIEW!=='load'){VIEW='load';$('#app').innerHTML='<div class="center" style="padding-top:30vh"><div class="dots"><span></span><span></span><span></span></div></div>'}return}
+ const m=me();
+ if(!m){if(ME&&D.loaded){ME=null;localStorage.removeItem(LSK);toast('You were removed from the game. Join again.')}if(D.s.status==='ended'){VIEW='x';$('#app').innerHTML='<div class="center rise" style="padding-top:25vh"><div style="font-size:60px">🏁</div><h1>This game has ended</h1><p class="mut">Ask your teacher for the new code.</p></div>';return}if(VIEW!=='join')joinView();return}
+ const s=D.s,seen=+localStorage.getItem(roundKey())||0;
+ if(s.status==='paired'&&m.grp!=null&&s.round>seen&&!CD){localStorage.setItem(roundKey(),String(s.round));return countdown()}
+ if(CD)return;
+ let v,html;
+ if(s.status==='ended'){v='end';html=endView(m)}
+ else if(s.status==='paired'&&m.grp!=null&&!localStorage.getItem(foundKey(s.round))){v='find';html=findView(m)}
+ else if(s.status==='paired'&&m.grp!=null){v='task';html=taskHtml(m)}
+ else{v='lobby';html=lobbyView(m)}
+ const sig=v+'|'+html.length+'|'+html;if(!force&&sig===SIG)return;SIG=sig;VIEW=v;
+ if(v==='find'){$('#ov').innerHTML=html;$('#app').innerHTML='';$('#fd').onclick=()=>{localStorage.setItem(foundKey(s.round),'1');buzz(15);$('#ov').innerHTML='';render(true)};return}
+ $('#ov').innerHTML='';$('#app').innerHTML=html;
+ if(v==='task'){$('#tg').onclick=()=>{TR=!TR;localStorage.setItem('pu_tr',TR?'1':'0');render(true)};$$('[data-a]').forEach(b=>b.onclick=()=>act(b));tick()}
+}
+async function act(b){const m=me(),s=D.s,g=GAMES[s.game]||GAMES.talk,t=+b.closest('.task').dataset.t,v=b.dataset.a;
+ $$('[data-a]').forEach(x=>x.disabled=true);buzz(12);
+ const kind=g.mode==='rate'?'rate':g.mode==='win'?'win':'done';
+ try{const r=await rpc('live_act',{p_pid:m.id,p_key:ME.key,p_task:t,p_kind:kind,p_val:v});if(r&&r.error)toast(r.error);
+  D.acts.push({round:s.round,grp:m.grp,task:t,player_id:m.id});if(r&&r.complete){buzz([20,50,30]);}render(true);sync()}
+ catch(e){$$('[data-a]').forEach(x=>x.disabled=false);toast('Not sent. Check your internet and tap again.')}}
+function countdown(){CD=true;buzz(30);$('#ov').innerHTML='';let n=5;const o=document.createElement('div');o.className='cd';document.body.appendChild(o);
+ const step=()=>{if(n===0){o.remove();CD=false;buzz([40,60,40]);render(true);return}o.innerHTML=`<b>${n}</b><p>Get ready to find your partner</p>`;buzz(20);n--;setTimeout(step,1000)};step()}
+function tick(){const el=$('#tm');if(!el||!D.s)return;const s=D.s;if(!s.secs||!s.round_at){el.style.display='none';return}
+ const left=s.secs-(Date.now()-new Date(s.round_at).getTime()+D.skew)/1000;el.style.display='';el.textContent='⏱ '+fmtT(left);el.classList.toggle('low',left<60)}
+setInterval(tick,1000);
+
+/* ---------- data ---------- */
+let syncing=false,again=false;D.skew=0;
+async function sync(force){if(!SID)return;if(syncing){again=true;return}syncing=true;
+ try{const t0=Date.now();const [s,p]=await Promise.all([SB.from('live_sessions').select('*').eq('id',SID).maybeSingle(),SB.from('live_players').select('id,name,level,num,grp,role,band,points,done').eq('session_id',SID)]);
+  if(s.error||p.error)throw new Error('net');
+  if(!s.data){D.s={status:'ended',round:0};D.players=[];D.loaded=true;netState(true);render(force);return}
+  D.s=s.data;D.players=p.data||[];
+  const m=me();if(m&&m.grp!=null&&D.s.status==='paired'){const a=await SB.from('live_acts').select('round,grp,task,player_id').eq('session_id',SID).eq('round',D.s.round).eq('grp',m.grp);if(!a.error)D.acts=a.data||[]}
+  D.loaded=true;netState(true);render(force)}
+ catch(e){netState(false);if(!D.s)render()}
+ finally{syncing=false;if(again){again=false;setTimeout(sync,150)}}}
+let deb;const kick=()=>{clearTimeout(deb);deb=setTimeout(sync,200)};
+if(SID){SB.channel('pu-'+SID+'-'+Math.random().toString(36).slice(2,7))
+ .on('postgres_changes',{event:'*',schema:'public',table:'live_sessions',filter:'id=eq.'+SID},kick)
+ .on('postgres_changes',{event:'*',schema:'public',table:'live_players',filter:'session_id=eq.'+SID},kick)
+ .on('postgres_changes',{event:'*',schema:'public',table:'live_acts',filter:'session_id=eq.'+SID},kick).subscribe();
+ setInterval(()=>{if(!document.hidden)sync()},4000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();wl=null;wake()}});
+ window.addEventListener('online',()=>sync());}
+document.addEventListener('click',wake,{once:true});
+render();sync(true);
+</script></body></html>
