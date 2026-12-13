@@ -369,6 +369,7 @@ Deno.serve(async (req) => {
     if (b.play) {
       const [act, pin0, pid, arg] = b.play; const pin = String(pin0 || '').replace(/\D/g, '').slice(0, 6);
       if (!/^\d{6}$/.test(pin)) return J({ error: 'Game PIN not found. Check the number on the screen.' });
+      if (act === 'join') { const r = await rest('rpc/qz_join', { method: 'POST', body: JSON.stringify({ p_pin: pin, p_name: (arg || {}).name || '', p_cls: (arg || {}).cls || '' }) }); return J(r.error ? { error: r.error } : { ok: r }); }
       const out = await run(pin, (E) => E.qz_play(act, pin, pid, arg));
       return J({ ok: out });
     }
