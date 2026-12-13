@@ -47,7 +47,7 @@ input:focus{border-color:var(--acc)}
 <div id="app"><div class="logo">EXCEL <b>LIVE QUIZ</b></div><div class="mid" id="v"></div></div>
 <div class="modal" id="mod"><div class="card"><h2 id="mt"></h2><p class="sub" id="mp" style="margin-top:8px"></p><button class="btn" id="my">Yes, submit</button><button class="btn ghost" style="color:#14262d;border-color:#0003" id="mn">Keep working</button></div></div>
 <script>
-var THEMES=[var QZ_THEMES = [
+var THEMES=[
   { id: 'excel',  name: 'Excel Classic',  emoji: ['⭐','✏️','📚','🎓'], bg: ['#0b2a33','#2a8c84'], card: '#ffffffee', ink: '#0b2a33', sub: '#5b7078', acc: '#f2c14e', a: ['#e5383b','#2b6cb0','#e0a800','#2f9e75'] },
   { id: 'neon',   name: 'Neon Arcade',    emoji: ['🕹️','👾','⚡','💜'], bg: ['#1a0533','#6a11cb'], card: '#2a0f4aee', ink: '#ffffff', sub: '#c9b3ff', acc: '#ff2e93', a: ['#ff2e93','#00d4ff','#ffe600','#39ff14'], dark: 1 },
   { id: 'ocean',  name: 'Ocean Deep',     emoji: ['🐠','🐳','🌊','🦀'], bg: ['#012a4a','#0096c7'], card: '#ffffffee', ink: '#012a4a', sub: '#4a6b82', acc: '#ffd166', a: ['#ef476f','#118ab2','#ffd166','#06d6a0'] },
@@ -60,7 +60,6 @@ var THEMES=[var QZ_THEMES = [
   { id: 'pixel',  name: 'Retro Pixel',    emoji: ['🟩','🎮','💾','🔋'], bg: ['#06140a','#0f3d1c'], card: '#0b2412ee', ink: '#b6ffb0', sub: '#6fd37a', acc: '#39ff14', a: ['#ff4d4d','#4da6ff','#ffe14d','#39ff14'], dark: 1 },
   { id: 'gold',   name: 'Golden Hour',    emoji: ['👑','🏆','💎','✨'], bg: ['#2b1d0e','#b8860b'], card: '#fff8e6ee', ink: '#3b2a10', sub: '#7a6540', acc: '#b8860b', a: ['#c1121f','#1b5fa6','#e09f00','#2d8a4e'] },
   { id: 'paper',  name: 'Clean Light',    emoji: ['⬜','🔷','🔶','⚪'], bg: ['#eef3f7','#d9e4ec'], card: '#ffffff', ink: '#14262d', sub: '#6a7c83', acc: '#2a8c84', a: ['#d9534f','#2b6cb0','#e0a800','#2f9e75'], fg: '#14262d' }
-];
 ];
 var PIN0=(new URLSearchParams(location.search).get('pin')||'').replace(/\D/g,'').slice(0,6);
 var QZ='https://skmdfluinkkdgyzgvuph.supabase.co/functions/v1/qz';
