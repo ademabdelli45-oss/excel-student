@@ -15,7 +15,7 @@ body{background:#0a0f24;color:#e9eefc}
 .ck{background:rgba(255,255,255,.06)!important;color:#e9eefc!important;border-color:var(--gz-line)!important}
 .rev{background:rgba(255,255,255,.03)!important;border-color:var(--gz-line)!important}.rv{border-color:var(--gz-line)!important}
 .tabs2 button{background:rgba(255,255,255,.06)!important;color:#e9eefc!important;border-color:var(--gz-line)!important}.tabs2 button.on{background:linear-gradient(135deg,#8b5cf6,#2dd4bf)!important;color:#fff!important}
-.btn.ghost{background:rgba(255,255,255,.08)!important;color:#fff!important;border-color:var(--gz-line)!important}
+#home .btn.ghost,#setup .btn.ghost,#editor .btn.ghost,#gate .btn.ghost{background:rgba(255,255,255,.08)!important;color:#fff!important;border-color:var(--gz-line)!important}
 .games{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))!important;gap:20px!important;perspective:1200px}
 .gcard{min-height:210px!important;border-radius:24px!important;transform-style:preserve-3d;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s!important;box-shadow:0 14px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)!important;isolation:isolate}
 .gcard::before{content:"";position:absolute;inset:0;background:radial-gradient(400px 200px at var(--mx,50%) var(--my,0%),rgba(255,255,255,.28),transparent 60%);opacity:0;transition:opacity .3s;z-index:0;pointer-events:none}
@@ -77,7 +77,7 @@ body{background:#0a0f24;color:#e9eefc}
 .gz-boom{position:fixed;left:50%;top:45%;z-index:390;font-size:min(42vw,340px);pointer-events:none;transform:translate(-50%,-50%);animation:gzBoom .9s ease-out forwards}
 @keyframes gzBoom{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-20deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(6deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6) rotate(0)}}
 /* intro splash */
-.gz-intro{position:fixed;inset:0;z-index:450;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(20,26,70,.92),rgba(3,6,20,.97));animation:gzIntroOut .5s 1.5s ease-in forwards;pointer-events:none}
+.gz-intro{position:fixed;inset:0;z-index:450;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(20,26,70,.92),rgba(3,6,20,.97));animation:gzIntroOut .4s .8s ease-in forwards;pointer-events:none}
 .gz-intro .in{text-align:center;color:#fff}
 .gz-intro .ic{font-size:clamp(90px,16vw,170px);display:block;animation:gzIntroIc .9s cubic-bezier(.2,1.4,.3,1) both;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
 .gz-intro h1{margin:10px 0 6px;font-size:clamp(40px,7vw,86px);letter-spacing:-.03em;background:linear-gradient(90deg,#fff,#c4b5fd,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent;animation:gzRise .6s .25s both}
@@ -90,3 +90,13 @@ body{background:#0a0f24;color:#e9eefc}
 .btn.dark{background:linear-gradient(135deg,#8b5cf6,#14b8a6)!important;color:#fff!important;box-shadow:0 10px 26px rgba(139,92,246,.35)!important}
 #setup .btn.dark,#gate .btn.dark{font-size:17px!important;padding:14px 20px!important}
 .pu-hero{border:1px solid rgba(255,255,255,.14)}
+
+/* QA fixes */
+#modal .box .btn.ghost,#stage #modal .box .btn.ghost{background:#eef1f8!important;color:#1d2340!important;border:1px solid #cfd6e6!important}
+#editor .card,#edf .card{background:rgba(255,255,255,.05)!important;color:#e9eefc!important;border-color:var(--gz-line)!important}
+#editor .card input,#editor .card textarea,#editor .card select,#edf input,#edf textarea,#edf select{background:rgba(255,255,255,.06)!important;color:#fff!important}
+#editor .muted,#editor .sub,#edf .muted,#edf code{color:#b9c3e6!important}
+.team,#stTeams .team,#stBody .btn[style*="background"],#hsolve .btn,#dteams .btn{text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.hang>*{min-width:0}#hword{flex-wrap:wrap;justify-content:center}
+@media (max-width:760px){.hang{grid-template-columns:1fr!important;padding:10px!important}.hang svg{max-width:200px;margin:0 auto;display:block}.keys{grid-template-columns:repeat(auto-fill,minmax(38px,1fr))!important}}
+@media (max-height:820px){#stBody{padding-top:4px!important}.wsg{max-height:calc(100vh - 200px);max-width:calc(100vh - 200px)}#stBody .btn{padding-top:9px;padding-bottom:9px}}

@@ -277,7 +277,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(92,195,176,.25
 @media(max-width:820px){#qz .lobby{grid-template-columns:1fr}#qz .opts{grid-template-columns:1fr}#qz .timer{width:70px;height:70px;font-size:30px}}
 
 </style>
-<link rel="stylesheet" href="fx.css?v=2">
+<link rel="stylesheet" href="fx.css?v=3">
 </head>
 <body>
 <canvas id="fx"></canvas>
@@ -395,7 +395,7 @@ bb:[['size','Board',['25 letters (5×5)','20 letters (4×5)'],'25 letters (5×5)
 async function enter(){try{D=await call('gamesInit')}catch(e){$('gate').style.display='block';$('gateMsg').textContent=/sign in/i.test(e.message)?'':e.message;return}
   $('whoTop').style.display='inline-block';$('whoTop').innerHTML='👤 '+esc(D.me||'')+' · <a href="#" onclick="signOut();return false" style="color:inherit">Sign out</a>';
   const X=D.extra||{};LEVELS.forEach(l=>{if(X.boom&&X.boom[l])BOOM[l]=(BOOM[l]||[]).concat(X.boom[l]);if(X.mil&&X.mil[l])MIL[l]=(MIL[l]||[]).concat(X.mil[l])});
-  if(X.fort)FORT.push(...X.fort);if(X.words)Object.keys(X.words).forEach(k=>WORDS[k]=(WORDS[k]||[]).concat(X.words[k]));VOCAB=X.vocab||{};UNJ=X.unjumble||{};RW=X.rw||{};SPEAK=X.speak||[];
+  if(X.fort)FORT.push(...X.fort);if(X.words)Object.keys(X.words).forEach(k=>WORDS[k]=(WORDS[k]||[]).concat(X.words[k]));VOCAB=X.vocab||{};UNJ=X.unjumble||{};RW=X.rw||{};SPEAK=X.speak||[];gzDedupe();
   $('gate').style.display='none';$('home').style.display='block';const saved=LSget('lhme')||D.me;
   $('me').innerHTML='<option value="">Choose…</option>'+D.teachers.map(t=>'<option'+(t===saved?' selected':'')+'>'+esc(t)+'</option>').join('');
   $('me').onchange=()=>{try{localStorage.setItem('lhme',$('me').value)}catch(e){}fillCls()};fillCls();SETS=D.sets||[];renderGames();const hg=(location.hash||'').slice(1);if(hg&&GAMES.some(g=>g[0]===hg))setTimeout(()=>setup(hg),200)}
@@ -439,18 +439,19 @@ function setTurn(i){TURN=i;renderTeams()}
 function nextTurn(){TURN=(TURN+1)%TEAMS.length;renderTeams()}
 function addScore(i,p){const from=TEAMS[i].score;TEAMS[i].score=Math.max(0,from+p);renderTeams();const el=$('ts'+i),to=TEAMS[i].score,st=performance.now();(function f(t){const q=Math.min(1,(t-st)/700);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(f)})(st)}
 function teamBtns(fn){return TEAMS.map((t,i)=>'<button class="btn" style="background:'+t.color+';color:#fff;margin:4px" onclick="'+fn+'('+i+')">'+esc(t.name)+'</button>').join('')}
+function gzDedupe(){const k=x=>JSON.stringify(Array.isArray(x)?x[0]:x).toLowerCase().replace(/\s+/g,' ');const dd=a=>{if(!Array.isArray(a))return a;const s=new Set();return a.filter(x=>{const q=k(x);if(s.has(q))return false;s.add(q);return true})};const walk=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return;Object.keys(o).forEach(l=>{if(Array.isArray(o[l])){const n=dd(o[l]);o[l].length=0;o[l].push(...n)}})};try{[BOOM,MIL,WORDS,VOCAB,UNJ,RW].forEach(walk);const f=dd(FORT);FORT.length=0;FORT.push(...f);SPEAK=dd(SPEAK)}catch(e){}}
 function closeStage(){if(!confirm('Leave this game?'))return;$('stage').style.display='none';clearInterval(G&&G.timer);cancelAnimationFrame(G&&G.raf);$('modal').style.display='none'}
 function modal(html){$('mbox').innerHTML=html;$('modal').style.display='flex'}
 function closeModal(){$('modal').style.display='none'}
 function timerStart(sec,el,onEnd){clearInterval(G.timer);G.t=sec;const e=$(el);if(!e)return;e.textContent=sec;e.classList.remove('low');G.timer=setInterval(()=>{G.t--;const x=$(el);if(!x)return clearInterval(G.timer);x.textContent=Math.max(0,G.t);if(G.t<=5){x.classList.add('low');snd('tick')}if(G.t<=0){clearInterval(G.timer);snd('bad');onEnd&&onEnd()}},1000)}
 function endGame(){clearInterval(G&&G.timer);const r=TEAMS.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);snd('win');confetti(220);
   const hs=[160,120,90],ord=r.length>1?[r[1],r[0],r[2]].filter(Boolean):[r[0]];
-  modal('<div class="win"><div style="font-size:64px">🏆</div><h1>'+esc(r[0].name)+' wins!</h1><div class="podium">'+ord.map(t=>{const pl=r.indexOf(t);return '<div style="height:'+hs[pl]+'px;background:'+t.color+'"><span style="font-size:28px">'+['🥇','🥈','🥉'][pl]+'</span>'+esc(t.name)+'<br>'+t.score+'</div>'}).join('')+'</div>'+(r[0].students.length?'<button class="btn green" onclick="award()">⭐ Give '+esc(r[0].name)+' +10 points each ('+r[0].students.length+' students)</button> ':'')+'<button class="btn ghost" onclick="closeModal();$(\'stage\').style.display=\'none\'">Close</button> <button class="btn ghost" onclick="closeModal();start(G.game)">🔁 Play again</button></div>');G.winner=r[0]}
+  modal('<div class="win"><div style="font-size:64px">🏆</div><h1>'+(r.length>1&&r[0].score===r[1].score?"It's a tie! 🤝":esc(r[0].name)+' wins!')+'</h1><div class="podium">'+ord.map(t=>{const pl=r.indexOf(t);return '<div style="height:'+hs[pl]+'px;background:'+t.color+'"><span style="font-size:28px">'+['🥇','🥈','🥉'][pl]+'</span>'+esc(t.name)+'<br>'+t.score+'</div>'}).join('')+'</div>'+(r[0].students.length?'<button class="btn green" onclick="award()">⭐ Give '+esc(r[0].name)+' +10 points each ('+r[0].students.length+' students)</button> ':'')+'<button class="btn ghost" onclick="closeModal();$(\'stage\').style.display=\'none\'">Close</button> <button class="btn ghost" onclick="closeModal();start(G.game)">🔁 Play again</button></div>');G.winner=r[0]}
 async function award(){const w=G.winner;await call('givePoints',{teacher:$('me').value||'Game Zone',class:$('cls').value,students:w.students,activity:'Activity Class',points:10,note:'Game Zone winner: '+gdef(G.game)[2]});toast('+10 points given to '+w.students.length+' students ⭐');confetti(120);closeModal();$('stage').style.display='none'}
 
 /* ---------- BOOM ---------- */
 const SPECIALS=[['💥','BOOM!','The team loses ALL its points!',t=>{TEAMS[t].score=0;renderTeams();snd('boom')}],['✖️2','DOUBLE!','The team\'s score is doubled!',t=>{addScore(t,TEAMS[t].score)}],['🦹','STEAL 15','Steal 15 points from the leading team!',t=>{const lead=TEAMS.map((x,i)=>i).filter(i=>i!==t).sort((a,b)=>TEAMS[b].score-TEAMS[a].score)[0];if(lead!=null){const s=Math.min(15,TEAMS[lead].score);addScore(lead,-s);addScore(t,s)}}],['🔄','SWAP!','Swap scores with another team!',t=>{const o=TEAMS.map((x,i)=>i).filter(i=>i!==t);if(o.length){const j=o[Math.random()*o.length|0];const a=TEAMS[t].score;TEAMS[t].score=TEAMS[j].score;TEAMS[j].score=a;renderTeams()}}],['🎁','GIFT +20','Free 20 points!',t=>{addScore(t,20)}],['🎁','GIFT +10','Free 10 points!',t=>{addScore(t,10)}]];
-function boomStart(){const qs=G.data,n=+G.o.n||20,sp=G.o.sp!=='Off',tiles=[];let qi=0;for(let i=0;i<n;i++){if((sp&&i%5===4)||qi>=qs.length)tiles.push(sp?{sp:SPECIALS[Math.random()*SPECIALS.length|0]}:{q:qs[qi%qs.length],p:10});else tiles.push({q:qs[qi++],p:G.o.pts==='Always 10'?10:[5,10,10,15,20,25][Math.random()*6|0]})}G.tiles=shuffle(tiles);
+function boomStart(){const qs=G.data,n=+G.o.n||20,sp=G.o.sp!=='Off',tiles=[];let qi=0;for(let i=0;i<n;i++){if((sp&&i%5===4)||qi>=qs.length)tiles.push(sp?{sp:SPECIALS[Math.random()*SPECIALS.length|0]}:{q:qs[(qi++)%qs.length],p:10});else tiles.push({q:qs[qi++],p:G.o.pts==='Always 10'?10:[5,10,10,15,20,25][Math.random()*6|0]})}G.tiles=shuffle(tiles);
   $('stBody').innerHTML='<div class="board"><div class="tiles">'+G.tiles.map((t,i)=>'<div class="tile" id="tile'+i+'" style="animation-delay:'+i*30+'ms;background:linear-gradient(145deg,'+['#3d58d6,#6b3fd1','#e8505b,#c2185b','#2fae7a,#16697a','#f2a33a,#d1495b'][i%4]+')" onclick="boomOpen('+i+')">'+(i+1)+'</div>').join('')+'</div></div>'}
 function boomOpen(i){const t=G.tiles[i];if($('tile'+i).classList.contains('done'))return;$('tile'+i).classList.add('done');snd('flip');const team=TEAMS[TURN];
   if(t.sp){modal('<div class="special">'+t.sp[0]+'</div><div class="qtext">'+t.sp[1]+'</div><p style="font-size:20px">'+esc(team.name)+': '+t.sp[2]+'</p><button class="btn dark" onclick="boomSpecial('+i+')">OK</button>');return}
@@ -475,7 +476,8 @@ function milWalk(){const v=G.step?G.ladder[G.step-1]:0;if(!confirm('Walk away wi
 function lifeFF(){if(!G.life.ff)return;G.life.ff=0;const q=G.qs[G.step];shuffle([0,1,2,3].filter(i=>i!==q[2])).slice(0,2).forEach(i=>$('mo'+i).classList.add('gone'));document.querySelectorAll('.life')[0].classList.add('used');snd('flip')}
 function lifeAsk(){if(!G.life.ask)return;G.life.ask=0;document.querySelectorAll('.life')[1].classList.add('used');const q=G.qs[G.step];let p=[0,0,0,0];const right=40+Math.random()*35;p[q[2]]=right;let rest=100-right;[0,1,2,3].filter(i=>i!==q[2]).forEach((i,k,arr)=>{const v=k===arr.length-1?rest:Math.random()*rest;p[i]=v;rest-=v});
   modal('<div class="qtext">👥 Ask the Class</div><p>Ask students to vote with their hands, or use this class poll:</p><div class="poll">'+p.map((v,i)=>'<div style="height:'+Math.round(v*1.4)+'px"><i>'+Math.round(v)+'%</i><span>'+'ABCD'[i]+'</span></div>').join('')+'</div><br><button class="btn dark" onclick="closeModal()">Close</button>')}
-function lifePhone(){if(!G.life.phone)return;G.life.phone=0;document.querySelectorAll('.life')[2].classList.add('used');modal('<div class="qtext">📞 Phone a Friend</div><p>Choose one classmate to help. You have 30 seconds!</p><div class="timer" id="ptim">30</div><button class="btn dark" onclick="closeModal()">Done</button>');const keep=G.timer;timerStart(30,'ptim')}
+function lifePhone(){if(!G.life.phone)return;G.life.phone=0;document.querySelectorAll('.life')[2].classList.add('used');modal('<div class="qtext">📞 Phone a Friend</div><p>Choose one classmate to help. You have 30 seconds!</p><div class="timer" id="ptim">30</div><button class="btn dark" onclick="milResume()">Done</button>');G.milT=G.t;timerStart(30,'ptim')}
+function milResume(){closeModal();if(G.game==='mil'&&!G.lock&&$('mtim')&&G.milT>0)timerStart(G.milT,'mtim',()=>{if(G.sel==null){G.sel=-1}milLock(true)})}
 
 /* ---------- FORTUNES ---------- */
 function fortStart(){G.rounds=G.data.slice(0,+G.o.n||5);G.r=0;fortRender()}
@@ -495,7 +497,7 @@ function fortOpen(i,byGuess){if(G.open[i]||G.r>=G.rounds.length)return;G.open[i]
 function fortX(){if(G.done)return;G.strikes++;snd('bad');const x=document.createElement('div');x.className='bigx';x.textContent='✖';document.body.appendChild(x);setTimeout(()=>x.remove(),900);$('strikes').innerHTML='<span class="strike">✖</span>'.repeat(Math.min(3,G.strikes));
   if(G.steal){TURN=G.playing;fortAward(TURN,'keeps the points – steal failed');return}
   if(G.strikes>=3){if(TEAMS.length>1){G.steal=true;nextTurn();fortTurn();toast('3 strikes! '+TEAMS[TURN].name+' can steal with ONE answer.')}else{fortAward(TURN,'3 strikes – round over')}}}
-function fortAward(i,why){if(G.done)return;G.done=true;addScore(i,G.bank);snd('win');confetti(120);toast(TEAMS[i].name+' '+why+': +'+G.bank+' points');$('bank').textContent=TEAMS[i].name+' +'+G.bank+' points';setTimeout(fortReveal,1200)}
+function fortAward(i,why){if(G.done)return;G.done=true;addScore(i,G.bank);snd('win');confetti(120);toast(TEAMS[i].name+' '+why+': +'+G.bank+' points');$('bank').textContent=TEAMS[i].name+' +'+G.bank+' points';{const r0=G.r;setTimeout(()=>{if(G.r===r0&&G.game==='fort')fortReveal()},1200)}}
 function fortReveal(){G.rounds[G.r][1].forEach((a,i)=>{if(!G.open[i]){G.open[i]=1;const r=$('fr'+i);if(r){r.classList.add('open','missed')}}})}
 function fortNext(){if(!G.done&&G.bank>0)fortAward(TURN,'wins the round');G.r++;G.done=false;if(TEAMS.length>1){TURN=(G.playing+1)%TEAMS.length}if(G.r>=G.rounds.length)return setTimeout(endGame,400);fortRender()}
 
@@ -511,14 +513,14 @@ function dInit(){const c=$('dcv');if(!c)return;const r=c.getBoundingClientRect()
 function dClear(){const c=$('dcv'),r=c.getBoundingClientRect();G.ctx.fillStyle='#fff';G.ctx.fillRect(0,0,r.width,r.height)}
 function dPeek(on){const w=G.words[G.w];$('dword').textContent=on&&w?String(w).toUpperCase():(w?String(w).replace(/[a-z]/gi,'_ ').trim():'Press "New word"')}
 function dNew(){G.w++;if(G.w>=G.words.length)return endGame();dClear();dPeek(0);$('dnum').textContent='Word '+(G.w+1)+' of '+G.words.length;snd('flip');timerStart(sec(G.o.t)||60,'dtim',()=>{$('dword').textContent='⏰ '+String(G.words[G.w]).toUpperCase()})}
-function dGot(i){if(G.w<0)return;clearInterval(G.timer);const p=5+Math.round(Math.max(0,G.t)/6);addScore(i,p);snd('ok');confetti(90);$('dword').textContent='✅ '+String(G.words[G.w]).toUpperCase()+' (+'+p+')'}
+function dGot(i){if(G.w<0||G.gotW===G.w)return;G.gotW=G.w;clearInterval(G.timer);const p=5+Math.round(Math.max(0,G.t)/6);addScore(i,p);snd('ok');confetti(90);$('dword').textContent='✅ '+String(G.words[G.w]).toUpperCase()+' (+'+p+')'}
 
 /* ---------- HANGMAN ---------- */
 const HPARTS=['<line x1="20" y1="230" x2="180" y2="230"/>','<line x1="60" y1="230" x2="60" y2="20"/>','<line x1="60" y1="20" x2="150" y2="20"/>','<line x1="150" y1="20" x2="150" y2="50"/>','<circle cx="150" cy="72" r="22"/>','<line x1="150" y1="94" x2="150" y2="160"/>','<line x1="150" y1="110" x2="120" y2="140"/><line x1="150" y1="110" x2="180" y2="140"/>','<line x1="150" y1="160" x2="125" y2="200"/><line x1="150" y1="160" x2="175" y2="200"/>'];
 function hangStart(){G.words=G.data.slice(0,+G.o.n||8);G.w=-1;hangNext()}
 function hangNext(){G.w++;const it=G.words[G.w];if(!it)return endGame();G.word=String(it[0]).toUpperCase();G.clue=it[1]||'';G.got=new Set();G.wrong=0;G.lives=+G.o.lives||8;
   $('stBody').innerHTML='<div class="hang"><div class="hsvg"><svg viewBox="0 0 200 240" id="hsv" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"></svg><div class="muted" style="color:#cfd8dc;text-align:center" id="hlives"></div></div><div><p class="muted" style="color:#cfd8dc">Word '+(G.w+1)+' of '+G.words.length+' · '+esc(TEAMS[TURN].name)+' chooses a letter</p><div class="hword" id="hword"></div>'+(G.o.clue!=='No'&&G.clue?'<div class="clue">💡 '+esc(G.clue)+'</div>':'')+'<div class="keys" id="keys">'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>'<button onclick="hangKey(\''+l+'\',this)">'+l+'</button>').join('')+'</div><p style="font-weight:700;margin:14px 0 4px">Guessed the whole word?</p><div id="hsolve">'+teamBtns('hangSolve')+'</div><div style="margin-top:14px"><button class="btn ghost" onclick="hangReveal()">👀 Reveal</button> <button class="btn dark" onclick="hangNext()">Next word ➜</button></div></div></div>';G.solved=false;hangDraw()}
-function hangSolve(i){if(G.solved)return;G.solved=true;const p=10+(G.lives-G.wrong);addScore(i,p);snd('ok');confetti(90);toast(TEAMS[i].name+' +'+p);hangReveal()}
+function hangSolve(i){if(G.solved||G.wrong>=G.lives)return;G.solved=true;const p=10+(G.lives-G.wrong);addScore(i,p);snd('ok');confetti(90);toast(TEAMS[i].name+' +'+p);hangReveal()}
 function hangDraw(){$('hword').innerHTML=G.word.split('').map(ch=>/[A-Z]/.test(ch)?'<span class="hl'+(G.got.has(ch)?' on':'')+'">'+(G.got.has(ch)?ch:'')+'</span>':'<span class="hs">'+esc(ch)+'</span>').join('');const show=Math.round(G.wrong*HPARTS.length/G.lives);$('hsv').innerHTML=HPARTS.slice(0,show).join('');$('hlives').textContent='Lives left: '+(G.lives-G.wrong)}
 function hangKey(l,b){if(b.disabled)return;b.disabled=true;if(G.word.includes(l)){G.got.add(l);b.classList.add('ok');snd('ok');hangDraw();if(!G.solved&&G.word.split('').every(ch=>!/[A-Z]/.test(ch)||G.got.has(ch))){G.solved=true;const p=10+(G.lives-G.wrong);addScore(TURN,p);confetti(90);toast(TEAMS[TURN].name+' +'+p);document.querySelectorAll('#keys button').forEach(x=>x.disabled=true)}}
   else{G.wrong++;b.classList.add('no');snd('bad');hangDraw();if(G.wrong>=G.lives){hangReveal();snd('boom')}else if(TEAMS.length>1){nextTurn()}}}
@@ -545,7 +547,7 @@ function unjRemove(k){G.pool.push(G.built.splice(k,1)[0]);unjDraw()}
 function unjReset(){G.pool=G.pool.concat(G.built);G.built=[];unjDraw()}
 function unjCheck(){const a=G.built.map(i=>G.words[i]).join(' ');if(G.pool.length)return toast('Use all the words first');if(a===G.sent){if(G.done)return;G.done=true;clearInterval(G.timer);addScore(TURN,10);snd('ok');confetti(90);$('built').classList.add('good');toast(TEAMS[TURN].name+' +10')}else{snd('bad');$('built').classList.add('shake');setTimeout(()=>$('built').classList.remove('shake'),500);if(TEAMS.length>1){nextTurn();toast('Not quite! '+TEAMS[TURN].name+' can try.')}}}
 function unjGot(i){if(G.done)return;G.done=true;clearInterval(G.timer);addScore(i,10);snd('ok');confetti(80);unjShow();$('built').classList.add('good');$('ubtn').innerHTML='🎉 <b>'+esc(TEAMS[i].name)+'</b> +10'}
-function unjShow(){clearInterval(G.timer);G.built=G.words.map((w,i)=>i);G.pool=[];unjDraw()}
+function unjShow(){clearInterval(G.timer);G.done=true;G.built=G.words.map((w,i)=>i);G.pool=[];unjDraw()}
 
 /* ---------- RIGHT OR WRONG ---------- */
 function rwStart(){G.list=G.data.slice(0,+G.o.n||10);G.i=-1;rwNext()}
@@ -559,10 +561,10 @@ function wsStart(){const N=+G.o.size||12;const words=G.data.map(w=>({w:String(w[
   const grid=[...Array(N)].map(()=>Array(N).fill(''));const dirs=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[1,-1]];const placed=[];
   words.forEach(o=>{for(let k=0;k<200;k++){const d=dirs[Math.random()*dirs.length|0],r=Math.random()*N|0,c=Math.random()*N|0,er=r+d[0]*(o.w.length-1),ec=c+d[1]*(o.w.length-1);if(er<0||er>=N||ec<0||ec>=N)continue;let ok=true;for(let i=0;i<o.w.length;i++){const ch=grid[r+d[0]*i][c+d[1]*i];if(ch&&ch!==o.w[i]){ok=false;break}}if(!ok)continue;for(let i=0;i<o.w.length;i++)grid[r+d[0]*i][c+d[1]*i]=o.w[i];placed.push(o);break}});
   const AB='ABCDEFGHIJKLMNOPRSTUWY';for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!grid[r][c])grid[r][c]=AB[Math.random()*AB.length|0];
-  G.grid=grid;G.N=N;G.words=placed;G.found={};G.a=null;
+  G.grid=grid;G.N=N;G.words=placed;G.found={};G.a=null;if(placed.length<words.length||!placed.length)setTimeout(()=>toast(placed.length?placed.length+' words fit this grid. Choose a bigger grid for more.':'No words fit this grid. Choose a bigger grid size.'),300);
   $('stBody').innerHTML='<div class="wsw"><div class="wsg" id="wsg" style="grid-template-columns:repeat('+N+',1fr)">'+grid.map((row,r)=>row.map((ch,c)=>'<div class="wc" id="wc'+r+'_'+c+'" onclick="wsTap('+r+','+c+')">'+ch+'</div>').join('')).join('')+'</div><div><p style="font-weight:700">Find '+placed.length+' words · '+esc(TEAMS[TURN].name)+'\'s turn</p><p class="muted" style="color:#cfd8dc">Tap the first letter, then the last letter.</p><div id="wsl">'+wsList()+'</div><button class="btn ghost" style="margin-top:12px" onclick="wsRevealAll()">👀 Reveal all</button></div></div>'}
 function wsList(){return G.words.map((o,i)=>'<div class="wsi'+(G.found[i]!=null?' f':'')+'"'+(G.found[i]!=null?' style="border-color:'+TEAMS[G.found[i]].color+'"':'')+'>'+(G.found[i]!=null||G.o.clues!=='Clues only'?'<b>'+o.w+'</b> ':'')+(G.o.clues==='Clues only'||!o.c?'':'<span class="muted" style="color:#cfd8dc"> – '+esc(o.c)+'</span>')+(G.o.clues==='Clues only'&&G.found[i]==null?esc(o.c)+' ('+o.w.length+')':'')+'</div>').join('')}
-function wsTap(r,c){const e=$('wc'+r+'_'+c);if(!G.a){G.a=[r,c];e.classList.add('sel');return}const[a,b]=G.a;$('wc'+a+'_'+b).classList.remove('sel');G.a=null;const dr=Math.sign(r-a),dc=Math.sign(c-b),len=Math.max(Math.abs(r-a),Math.abs(c-b))+1;
+function wsTap(r,c){const e=$('wc'+r+'_'+c);if(G.a&&G.a[0]===r&&G.a[1]===c){e.classList.remove('sel');G.a=null;return}if(!G.a){G.a=[r,c];e.classList.add('sel');return}const[a,b]=G.a;$('wc'+a+'_'+b).classList.remove('sel');G.a=null;const dr=Math.sign(r-a),dc=Math.sign(c-b),len=Math.max(Math.abs(r-a),Math.abs(c-b))+1;
   if(!(a===r||b===c||Math.abs(r-a)===Math.abs(c-b))){snd('bad');return}let s='';const cells=[];for(let i=0;i<len;i++){s+=G.grid[a+dr*i][b+dc*i];cells.push([a+dr*i,b+dc*i])}
   const idx=G.words.findIndex((o,i)=>G.found[i]==null&&(o.w===s||o.w===s.split('').reverse().join('')));
   if(idx<0){snd('bad');cells.forEach(([x,y])=>{const q=$('wc'+x+'_'+y);q.classList.add('miss');setTimeout(()=>q.classList.remove('miss'),400)});if(TEAMS.length>1)nextTurn();return}
@@ -614,8 +616,8 @@ function bbStart(){while(TEAMS.length<2)TEAMS.push({name:['Red Team','Blue Team'
 function bbNewBoard(first){closeModal();clearInterval(G.timer);const size=String(G.o.size||'').indexOf('20')===0?20:25,pool=size===25?'ABCDEFGHIJKLMNOPQRSTUVWYZ':'ABCDEFGHIJKLMNOPRSTUVWY';
   const prev=G.bb;G.bb={cols:5,rows:size/5,letters:shuffle(pool.split('')).slice(0,size),own:Array(size).fill(-1),ch:[+G.o.ch||2,+G.o.ch||2],hist:[],round:null,picker:first||!prev?0:(prev.lastWinner===0?1:0),win:null};
   $('stBody').innerHTML='<div class="bbw"><div class="bbg" id="bbg" style="grid-template-columns:repeat(5,1fr)"></div><div class="bbp" id="bbp"></div></div>';bbDraw();bbIdle()}
-function bbDraw(){const b=G.bb;$('bbg').innerHTML=b.letters.map((L,i)=>{const o=b.own[i];return '<div class="bbt'+(o>=0?' own':'')+(b.win&&b.win.includes(i)?' win':'')+(b.round&&b.round.i===i?' act':'')+'" style="'+(o>=0?'background:'+TEAMS[o].color:'')+';animation-delay:'+i*25+'ms" onclick="bbClick('+i+')">'+L+'</div>'}).join('')}
-function bbPanel(h){$('bbp').innerHTML=h}
+function bbDraw(){const b=G.bb;$('bbg').innerHTML=b.letters.map((L,i)=>{const o=b.own[i];return '<div class="bbt'+(o>=0?' own':'')+(b.win&&b.win.includes(i)?' win':'')+(b.round&&b.round.i===i?' act':'')+'" style="'+(o>=0?'background:'+TEAMS[o].color:'')+(G.bbAnim?';animation:none':';animation-delay:'+i*25+'ms')+'" onclick="bbClick('+i+')">'+L+'</div>'}).join('')}
+function bbPanel(h){G.bbAnim=1;$('bbp').innerHTML=h}
 function bbIdle(){const b=G.bb,t=TEAMS[b.picker];bbPanel('<div class="bbturn" style="background:'+t.color+'">🎯 '+esc(t.name)+': pick a letter</div><p class="muted" style="color:#cfd8dc">First team to get <b>4 in a row</b> (across, down or diagonal) wins the board. Tap a letter the other team owns to try a <b>⚔️ mini challenge</b> and steal it.</p><div class="bbch">⚔️ Challenges left: '+TEAMS.map((x,i)=>'<span style="background:'+x.color+'">'+esc(x.name)+' '+b.ch[i]+'</span>').join(' ')+'</div><div style="margin-top:12px">'+(b.hist.length?'<button class="btn ghost" onclick="bbUndo()">↩ Undo last letter</button> ':'')+'<button class="btn ghost" onclick="bbNewBoard()">🔄 New board</button></div>')}
 function bbClick(i){const b=G.bb;if(b.win)return;if(b.round)return toast('Finish the current letter first');if(b.own[i]<0)return bbRound(i);bbChallenge(i)}
 function bbRound(i){const b=G.bb;b.round={i:i,team:b.picker,phase:'think'};bbDraw();const L=b.letters[i];snd('flip');
@@ -648,8 +650,9 @@ function openEditor(){$('setup').style.display='none';if(!$('me').value)return t
 function edForm(id){const s=SETS.find(x=>x.id===id)||{game:'boom',title:'',level:'',shared:false,data:[]};
   $('edf').innerHTML='<div class="card" style="margin-top:14px"><div class="row"><div><label>Content type</label><select id="eg"'+(id?' disabled':'')+'>'+Object.keys(CT).map(k=>'<option value="'+k+'"'+(k===s.game?' selected':'')+'>'+esc(CT[k])+'</option>').join('')+'</select></div><div><label>Title</label><input id="et" value="'+esc(s.title)+'" placeholder="e.g. Unit 5 – Past simple"></div><div><label>Level</label><select id="el"><option></option>'+LEVELS.concat(['All levels']).map(l=>'<option'+(l===s.level?' selected':'')+'>'+l+'</option>').join('')+'</select></div></div><label>Content <span class="muted" id="ehelp"></span></label><textarea id="ex">'+esc(s.data.map(it=>toLine(s.game,it)).join('\n'))+'</textarea><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="esh" style="width:auto;margin:0"'+(s.shared?' checked':'')+'> Share with all teachers</label><div class="row" style="flex:0;margin-top:10px"><button class="btn dark" onclick="edSave(\''+(id||'')+'\')">💾 Save set</button><button class="btn ghost" onclick="edTest()">👀 Check</button></div><div id="echeck" class="muted" style="margin-top:8px"></div></div>';
   const upd=()=>{$('ehelp').textContent='Format: '+HELPL[$('eg').value]};$('eg').onchange=upd;upd()}
-function edParse(){const ct=$('eg').value;return $('ex').value.split('\n').map(l=>fromLine(ct,l)).filter(Boolean)}
-function edTest(){const d=edParse();$('echeck').textContent=d.length?('✅ '+d.length+' item'+(d.length>1?'s':'')+' recognised.'):'⚠️ Nothing recognised yet. Follow the format.'}
+function edParse(){const ct=$('eg').value;return $('ex').value.split('\n').filter(l=>l.trim()).map(l=>fromLine(ct,l)).filter(Boolean)}
+function edBad(){const ct=$('eg').value;return $('ex').value.split('\n').filter(l=>l.trim()&&!fromLine(ct,l)).length}
+function edTest(){const d=edParse();$('echeck').textContent=d.length?('✅ '+d.length+' item'+(d.length>1?'s':'')+' recognised.'+(edBad()?' ⚠️ '+edBad()+' line(s) not recognised – check them.':'')):'⚠️ Nothing recognised yet. Follow the format.'}
 async function edSave(id){const d=edParse();if(!d.length)return toast('Nothing recognised. Check the format.');
   await call('saveGameSet',{id:id||null,game:$('eg').value,title:$('et').value,level:$('el').value,owner:$('me').value,shared:$('esh').checked,data:d});toast('Set saved ✅');confetti(60);D.sets=(await call('gamesInit',$('me').value)).sets;SETS=D.sets;openEditor()}
 async function edDel(id){if(!confirm('Delete this set?'))return;await call('deleteGameSet',id,$('me').value);SETS=(await call('gamesInit',$('me').value)).sets;openEditor()}
@@ -796,6 +799,6 @@ function qzCopyOld(t,ok){var a=document.createElement('textarea');a.value=t;docu
 </script>
 
 
-<script src="fx.js?v=2"></script>
+<script src="fx.js?v=3"></script>
 </body>
 </html>

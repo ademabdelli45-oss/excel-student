@@ -1,3 +1,4 @@
+html{overflow-x:hidden}
 [hidden]{display:none!important}
 :root{--bg:#06101a;--tx:#f5fbfa;--tx2:#b4cccc;--tx3:#71939a;--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.06);
 --teal:#4cb7a5;--teal2:#8fe3d3;--vio:#8b5cf6;--vio2:#c4b5fd;--pink:#f472b6;--amber:#fbbf24;

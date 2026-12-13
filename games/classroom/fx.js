@@ -8,9 +8,17 @@
     const set=DEC[id]||['⭐','✨'];d.innerHTML=Array.from({length:16},(_,i)=>'<span style="left:'+(Math.random()*100)+'%;font-size:'+(26+Math.random()*44|0)+'px;animation-duration:'+(14+Math.random()*16).toFixed(1)+'s;animation-delay:-'+(Math.random()*20).toFixed(1)+'s;--r:'+((Math.random()*120-60)|0)+'deg">'+set[i%set.length]+'</span>').join('');
     const p=PAL[id]||PAL.boom;stage.style.setProperty('--gz-a',p[0]);stage.style.setProperty('--gz-b',p[1]);stage.style.setProperty('--gz-c',p[2])}
   function intro(id){let L=[];try{L=GAMES}catch(e){}const g=L.find(x=>x[0]===id);if(!g)return;const el=document.createElement('div');el.className='gz-intro';
-    el.innerHTML='<div class="ring"></div><div class="in"><span class="ic">'+g[1]+'</span><h1>'+g[2]+'</h1><p>Get ready!</p></div>';document.body.appendChild(el);setTimeout(()=>el.remove(),2100)}
+    el.innerHTML='<div class="ring"></div><div class="in"><span class="ic">'+g[1]+'</span><h1>'+g[2]+'</h1><p>Get ready!</p></div>';document.body.appendChild(el);setTimeout(()=>el.remove(),1300)}
+  /* track game timers so closing the game stops late pop-ups */
+  const T=new Set(),st0=window.setTimeout.bind(window),ct0=window.clearTimeout.bind(window);
+  window.setTimeout=function(f,ms){let id;id=st0(function(){T.delete(id);if(typeof f==='function')return f.apply(this,arguments)},ms);if(stage.style.display!=='none')T.add(id);return id};
+  window.clearTimeout=function(id){T.delete(id);return ct0(id)};
+  function killTimers(){T.forEach(id=>ct0(id));T.clear();document.querySelectorAll('.gz-intro,.gz-flash,.gz-boom,.gz-pop').forEach(e=>e.remove());const m=document.getElementById('modal');if(m)m.style.display='none'}
   let wasOpen=false,lastGame='';
-  new MutationObserver(()=>setTimeout(()=>{const open=getComputedStyle(stage).display!=='none';if(open&&(!wasOpen||gameId()!==lastGame)){lastGame=gameId();decals(lastGame);intro(lastGame)}wasOpen=open},40)).observe(stage,{attributes:true,attributeFilter:['style']});
+  new MutationObserver(()=>st0(()=>{const open=getComputedStyle(stage).display!=='none';if(!open&&wasOpen)killTimers();if(open&&(!wasOpen||gameId()!==lastGame)){lastGame=gameId();decals(lastGame);intro(lastGame)}wasOpen=open},40)).observe(stage,{attributes:true,attributeFilter:['style']});
+  /* keep the drawing when the screen size changes */
+  let rz;window.addEventListener('resize',()=>{ct0(rz);rz=st0(()=>{try{if(gameId()!=='draw'||!G.ctx)return;const c=document.getElementById('dcv');if(!c)return;const snap=document.createElement('canvas');snap.width=c.width;snap.height=c.height;snap.getContext('2d').drawImage(c,0,0);dInit();const r=c.getBoundingClientRect();G.ctx.drawImage(snap,0,0,r.width,r.height)}catch(e){}},200)});
+  document.addEventListener('fullscreenchange',()=>window.dispatchEvent(new Event('resize')));
   /* feedback on the existing sound hooks */
   function flash(c){const f=document.createElement('div');f.className='gz-flash';f.style.background='radial-gradient(circle at 50% 50%,transparent 30%,'+c+' 100%)';document.body.appendChild(f);setTimeout(()=>f.remove(),750)}
   function shake(){const t=document.getElementById('stBody')||stage;t.classList.remove('gz-shake');void t.offsetWidth;t.classList.add('gz-shake');setTimeout(()=>t.classList.remove('gz-shake'),550)}
