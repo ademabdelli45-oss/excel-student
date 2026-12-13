@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Excel Live Quiz</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+<style>
+:root{--b1:#0b2a33;--b2:#2a8c84;--card:#ffffffee;--ink:#0b2a33;--sub:#5b7078;--acc:#f2c14e;--a0:#e5383b;--a1:#2b6cb0;--a2:#e0a800;--a3:#2f9e75}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--fg,#fff);overflow:hidden}
+body{background:linear-gradient(160deg,var(--b1),var(--b2));background-attachment:fixed}
+#fl{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#fl span{position:absolute;bottom:-60px;font-size:34px;opacity:.16;animation:up 16s linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(40deg)}}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.logo{font-weight:900;letter-spacing:.14em;font-size:13px;opacity:.9;text-align:center;margin-bottom:6px}.logo b{color:var(--acc)}
+.mid.st{justify-content:flex-start;align-items:stretch;text-align:left}.mid.st .qtext{text-align:center}.mid.st .grid{flex:1;margin-top:4px}.mid.st .card{max-width:none}.mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;min-height:0}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:22px 20px;width:100%;max-width:420px;box-shadow:0 14px 40px #0004}
+h1{margin:0;font-size:34px;line-height:1.05}h2{margin:0;font-size:26px}p{margin:0}.sub{color:var(--sub);font-size:15px}
+input{width:100%;font:inherit;font-size:22px;font-weight:800;text-align:center;border:3px solid #0002;border-radius:14px;padding:14px;margin-top:10px;color:#14262d;background:#fff;outline:none}
+input:focus{border-color:var(--acc)}
+.btn{font:inherit;font-weight:900;font-size:20px;border:0;border-radius:14px;padding:15px;width:100%;margin-top:12px;color:#fff;background:#14262d;box-shadow:0 5px 0 #0006;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0006}.btn.acc{background:var(--acc);color:#14262d}.btn.ghost{background:transparent;color:inherit;box-shadow:none;border:2px solid #fff6}
+.err{color:#d62828;font-weight:800;min-height:20px;margin-top:8px;font-size:15px}
+.pill{display:inline-block;background:#0003;border-radius:999px;padding:6px 16px;font-weight:800}
+.big{font-size:64px;line-height:1}.score{font-size:46px;font-weight:900}
+.bar{display:flex;align-items:center;gap:10px;font-weight:900;margin-bottom:8px}
+.bar .t{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:26px}
+.track{height:10px;border-radius:9px;background:#0004;overflow:hidden;margin-bottom:10px}.track i{display:block;height:100%;background:var(--acc);width:100%;transition:width .25s linear}
+.qtext{font-size:22px;font-weight:800;text-align:center;margin:4px 0 10px;text-shadow:0 2px 6px #0005}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}.grid.two{grid-template-columns:1fr}
+.ans{border:0;border-radius:18px;color:#fff;font:inherit;font-weight:900;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;box-shadow:0 7px 0 #0005;cursor:pointer;min-height:0;overflow:hidden}
+.ans:active{transform:translateY(5px);box-shadow:0 2px 0 #0005}.ans svg{width:44px;height:44px;fill:#fff;flex:none}.ans span{display:block;word-break:break-word;line-height:1.1;text-shadow:0 2px 4px #0004}
+.a0{background:var(--a0)}.a1{background:var(--a1)}.a2{background:var(--a2)}.a3{background:var(--a3)}
+.ans.dim{opacity:.35;box-shadow:none}.ans.pick{outline:5px solid #fff}
+.res{width:100%;max-width:420px;border-radius:24px;padding:26px 18px;box-shadow:0 14px 40px #0005}.res.ok{background:#2f9e75}.res.no{background:#d62828}.res.nn{background:#566a73}
+.flame{display:inline-block;background:#0003;border-radius:999px;padding:4px 14px;font-weight:900;margin-top:10px}
+.lb{width:100%;max-width:420px;text-align:left;display:flex;flex-direction:column;gap:8px}.lb div{background:#0003;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;font-weight:800}.lb div.me{background:var(--acc);color:#14262d}
+.spin{width:54px;height:54px;border-radius:50%;border:6px solid #fff4;border-top-color:var(--acc);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.net{position:fixed;top:6px;right:8px;font-size:12px;background:#d62828;border-radius:9px;padding:2px 8px;display:none;z-index:9}
+/* exam */
+.exam{flex:1;display:flex;flex-direction:column;min-height:0}.ex-body{flex:1;overflow:auto;padding-bottom:8px}
+.qc{background:var(--card);color:var(--ink);border-radius:20px;padding:18px;text-align:left}.qc h2{font-size:21px;margin-bottom:12px}.qc img{max-width:100%;border-radius:12px;margin-bottom:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;border:3px solid #0002;background:#fff;border-radius:14px;padding:12px;margin-top:9px;font:inherit;font-weight:800;font-size:17px;color:#14262d;text-align:left;cursor:pointer}
+.opt svg{width:26px;height:26px;flex:none}.opt.on{border-color:var(--acc);background:#fff7de}.opt.good{border-color:#2f9e75;background:#e2f6ec}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;justify-content:center}.dots b{width:28px;height:28px;border-radius:8px;background:#0004;display:grid;place-items:center;font-size:13px;cursor:pointer}.dots b.done{background:var(--a3)}.dots b.cur{outline:3px solid var(--acc)}
+.nav{display:flex;gap:10px}.nav .btn{margin-top:6px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}.modal.on{display:flex}
+</style></head><body>
+<div id="fl"></div><div class="net" id="net">Reconnecting…</div>
+<div id="app"><div class="logo">EXCEL <b>LIVE QUIZ</b></div><div class="mid" id="v"></div></div>
+<div class="modal" id="mod"><div class="card"><h2 id="mt"></h2><p class="sub" id="mp" style="margin-top:8px"></p><button class="btn" id="my">Yes, submit</button><button class="btn ghost" style="color:#14262d;border-color:#0003" id="mn">Keep working</button></div></div>
+<script>
+var THEMES=[var QZ_THEMES = [
+  { id: 'excel',  name: 'Excel Classic',  emoji: ['⭐','✏️','📚','🎓'], bg: ['#0b2a33','#2a8c84'], card: '#ffffffee', ink: '#0b2a33', sub: '#5b7078', acc: '#f2c14e', a: ['#e5383b','#2b6cb0','#e0a800','#2f9e75'] },
+  { id: 'neon',   name: 'Neon Arcade',    emoji: ['🕹️','👾','⚡','💜'], bg: ['#1a0533','#6a11cb'], card: '#2a0f4aee', ink: '#ffffff', sub: '#c9b3ff', acc: '#ff2e93', a: ['#ff2e93','#00d4ff','#ffe600','#39ff14'], dark: 1 },
+  { id: 'ocean',  name: 'Ocean Deep',     emoji: ['🐠','🐳','🌊','🦀'], bg: ['#012a4a','#0096c7'], card: '#ffffffee', ink: '#012a4a', sub: '#4a6b82', acc: '#ffd166', a: ['#ef476f','#118ab2','#ffd166','#06d6a0'] },
+  { id: 'sunset', name: 'Sunset Beach',   emoji: ['🌴','🌅','🍹','🐚'], bg: ['#ff6b6b','#feca57'], card: '#fffaf0ee', ink: '#5a2a1a', sub: '#8a5a44', acc: '#ee5253', a: ['#ee5253','#2e86de','#f9a825','#10ac84'], fg: '#4a1d10' },
+  { id: 'jungle', name: 'Jungle Safari',  emoji: ['🦁','🐒','🌿','🦜'], bg: ['#0b3d20','#4c9a2a'], card: '#f6fff0ee', ink: '#0b3d20', sub: '#4a6b4a', acc: '#ffb703', a: ['#d62828','#1d70b8','#ffb703','#2d9d4b'] },
+  { id: 'space',  name: 'Outer Space',    emoji: ['🚀','🪐','👽','🌙'], bg: ['#050816','#27306b'], card: '#141a45ee', ink: '#ffffff', sub: '#aab4ff', acc: '#7df9ff', a: ['#ff5d73','#5b8cff','#ffd24c','#47e08e'], dark: 1 },
+  { id: 'candy',  name: 'Candy Pop',      emoji: ['🍭','🍩','🧁','🍬'], bg: ['#ff9ad5','#a29bfe'], card: '#ffffffee', ink: '#4a1d5c', sub: '#8a5aa0', acc: '#ff4fa3', a: ['#ff4fa3','#4d7cfe','#ffc400','#22c58b'] },
+  { id: 'winter', name: 'Winter Camp',    emoji: ['❄️','⛄','🎿','🧣'], bg: ['#1b4965','#9ad1ec'], card: '#ffffffee', ink: '#12344d', sub: '#4a6b82', acc: '#e63946', a: ['#e63946','#1d5fa8','#f4a300','#2a9d8f'], fg: '#0d2a40' },
+  { id: 'spooky', name: 'Spooky Night',   emoji: ['🎃','👻','🦇','🕸️'], bg: ['#120a1a','#5b2a00'], card: '#241530ee', ink: '#fff4e0', sub: '#e0b48a', acc: '#ff7a00', a: ['#e5383b','#7b4bd6','#ff9f1c','#3ab07a'], dark: 1 },
+  { id: 'pixel',  name: 'Retro Pixel',    emoji: ['🟩','🎮','💾','🔋'], bg: ['#06140a','#0f3d1c'], card: '#0b2412ee', ink: '#b6ffb0', sub: '#6fd37a', acc: '#39ff14', a: ['#ff4d4d','#4da6ff','#ffe14d','#39ff14'], dark: 1 },
+  { id: 'gold',   name: 'Golden Hour',    emoji: ['👑','🏆','💎','✨'], bg: ['#2b1d0e','#b8860b'], card: '#fff8e6ee', ink: '#3b2a10', sub: '#7a6540', acc: '#b8860b', a: ['#c1121f','#1b5fa6','#e09f00','#2d8a4e'] },
+  { id: 'paper',  name: 'Clean Light',    emoji: ['⬜','🔷','🔶','⚪'], bg: ['#eef3f7','#d9e4ec'], card: '#ffffff', ink: '#14262d', sub: '#6a7c83', acc: '#2a8c84', a: ['#d9534f','#2b6cb0','#e0a800','#2f9e75'], fg: '#14262d' }
+];
+];
+var PIN0=(new URLSearchParams(location.search).get('pin')||'').replace(/\D/g,'').slice(0,6);
+var QZ='https://skmdfluinkkdgyzgvuph.supabase.co/functions/v1/qz';
+var SH=['<svg viewBox="0 0 24 24"><path d="M12 3 22 21H2z"/></svg>','<svg viewBox="0 0 24 24"><path d="M12 1 23 12 12 23 1 12z"/></svg>','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>','<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>'];
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var S={pin:PIN0,pid:null,name:'',mode:'',theme:'excel',st:null,off:0,sig:'',cls:'',exam:null,ans:{},cur:0,timer:null,poll:null,saveT:null,dirty:false,sent:null};
+function run(fn,a,b,c,d){return fetch(QZ,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({play:[a,b,c,d]})}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error);return j.ok})}
+function P(act,arg){return run('qz_play',act,S.pin,S.pid,arg)}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function theme(id){var t=THEMES.filter(function(x){return x.id===id})[0]||THEMES[0];S.theme=t.id;var r=document.documentElement.style;r.setProperty('--b1',t.bg[0]);r.setProperty('--b2',t.bg[1]);r.setProperty('--card',t.card);r.setProperty('--ink',t.ink);r.setProperty('--sub',t.sub);r.setProperty('--acc',t.acc);r.setProperty('--fg',t.fg||'#fff');t.a.forEach(function(c,i){r.setProperty('--a'+i,c)});
+ if($('fl').dataset.t!==t.id){$('fl').dataset.t=t.id;$('fl').innerHTML=Array.from({length:14},function(_,i){return'<span style="left:'+(i*7.3%96)+'%;animation-delay:-'+(i*1.7%16)+'s;animation-duration:'+(12+i%5*3)+'s;font-size:'+(24+i%4*12)+'px">'+t.emoji[i%t.emoji.length]+'</span>'}).join('')}}
+function view(h,c){var e=$('v');e.className='mid'+(c?' '+c:'');e.innerHTML=h}
+function beep(f,d){try{var a=S.ac||(S.ac=new (window.AudioContext||window.webkitAudioContext)());var o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.value=.06;o.start();o.stop(a.currentTime+d)}catch(e){}}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+/* ---------- join ---------- */
+function joinView(msg){theme(S.theme);
+ view('<div class="card"><h1>Join the game</h1><p class="sub" style="margin-top:6px">Type the Game PIN from the screen</p><input id="pin" inputmode="numeric" maxlength="6" placeholder="Game PIN" value="'+esc(S.pin)+'"><input id="nm" maxlength="20" placeholder="Your name" autocomplete="off"><div id="cw" style="display:none"><input id="cl" maxlength="30" placeholder="Class (e.g. Pre-Intermediate 2)"></div><div class="err" id="er">'+esc(msg||'')+'</div><button class="btn acc" id="go">Join</button></div>');
+ var chk=function(){var p=$('pin').value.replace(/\D/g,'');if(p.length===6&&p!==S.chk){S.chk=p;S.pin=p;run('qz_play','info',p,null,null).then(function(r){if(r&&r.theme){theme(r.theme);S.mode=r.mode;$('cw').style.display=r.mode==='exam'?'block':'none'}else if(r&&r.gone)$('er').textContent='Game PIN not found'}).catch(function(){})}};
+ $('pin').oninput=chk;chk();
+ $('go').onclick=function(){var b=$('go');S.pin=$('pin').value.replace(/\D/g,'');var nm=$('nm').value.trim();if(S.pin.length!==6)return $('er').textContent='The Game PIN has 6 numbers';if(!nm)return $('er').textContent='Type your name';b.disabled=true;b.textContent='Joining…';beep(660,.1);
+  run('qz_play','join',S.pin,null,{name:nm,cls:$('cl')?$('cl').value:''}).then(function(r){S.pid=r.pid;S.name=r.name;lsSet('qz_'+S.pin,JSON.stringify({pid:r.pid,name:r.name}));start()}).catch(function(e){b.disabled=false;b.textContent='Join';$('er').textContent=(e&&e.message||'Could not join').replace(/^Error:\s*/,'')})};
+}
+/* ---------- loop ---------- */
+function start(){clearInterval(S.poll);tick();S.poll=setInterval(tick,S.mode==='exam'?3500:1200)}
+var busy=false;
+function tick(){if(busy)return;busy=true;P('poll').then(function(st){busy=false;$('net').style.display='none';
+  if(st.gone){clearInterval(S.poll);return view('<div class="card"><h2>Game ended</h2><p class="sub" style="margin-top:8px">This game is over or the PIN expired.</p><button class="btn" onclick="location.reload()">Join another game</button></div>')}
+  if(st.kicked){clearInterval(S.poll);lsSet('qz_'+S.pin,'');return joinView('You were removed from the game. Join again.')}
+  S.off=st.now-Date.now();S.mode=st.mode;theme(st.theme);render(st)}).catch(function(){busy=false;$('net').style.display='block'})}
+function render(st){var sig=st.mode+st.ph+st.qi+(st.answered?'a':'')+(st.v||'');
+ if(st.mode==='exam'){return renderExam(st)}
+ if(sig===S.sig)return;var prev=S.st;S.sig=sig;S.st=st;
+ if(st.ph==='lobby')return view('<div class="big">🎉</div><h1>You\'re in!</h1><div class="pill" style="font-size:22px">'+esc(st.name)+'</div><p style="opacity:.85">See your name on the screen?<br>Waiting for the teacher to start…</p><div class="spin"></div>');
+ if(st.ph==='q')return renderQ(st);
+ if(st.ph==='reveal'||st.ph==='lb')return renderRes(st);
+ if(st.ph==='final'){clearInterval(S.poll);var r=st.rank,m=r===1?'🏆':r===2?'🥈':r===3?'🥉':'🎓';beep(880,.2);vib([80,60,80]);return view('<div class="big">'+m+'</div><h1>'+(r===1?'You won!':r<=3?'On the podium!':'Well played!')+'</h1><div class="pill" style="font-size:22px">#'+r+' of '+st.total+'</div><div class="score">'+st.score+' pts</div><p>'+st.corr+' correct answers</p><div class="lb">'+(st.top3||[]).map(function(t,i){return'<div class="'+(t[0]===st.name?'me':'')+'"><span>'+['🥇','🥈','🥉'][i]+' '+esc(t[0])+'</span><span>'+t[1]+'</span></div>'}).join('')+'</div>')}}
+function renderQ(st){var q=st.q,n=q.n;var h='<div class="bar"><span class="pill">'+(st.qi+1)+' / '+st.nq+'</span><span class="pill">'+st.score+' pts</span><div class="t" id="tm"></div></div><div class="track"><i id="tr"></i></div>';
+ if(st.answered){h+='<div class="mid" style="flex:1"><div class="big">✅</div><h2>Answer sent!</h2><p>Waiting for the others…</p><div class="spin"></div></div>';view(h,'st');S.tm=st;timer();return}
+ if(q.type==='type'){h+='<div class="mid"><div class="qtext">'+esc(q.q||'Type your answer')+'</div><div class="card"><input id="ty" maxlength="60" placeholder="Type your answer" autocomplete="off"><button class="btn acc" id="sb">Send</button></div></div>';view(h,'st');S.tm=st;timer();var send=function(){var v=$('ty').value.trim();if(v)sendAns(v)};$('sb').onclick=send;$('ty').onkeydown=function(e){if(e.key==='Enter')send()};return}
+ h+=(q.q?'<div class="qtext">'+esc(q.q)+'</div>':'')+'<div class="grid'+(n===2?' two':'')+'" id="g">';for(var i=0;i<n;i++)h+='<button class="ans a'+(n===2&&i===1?1:i)+'" data-i="'+i+'">'+SH[n===2&&i===1?1:i]+(q.o?'<span>'+esc(q.o[i])+'</span>':'')+'</button>';h+='</div>';view(h,'st');S.tm=st;timer();
+ Array.prototype.forEach.call(document.querySelectorAll('.ans'),function(b){b.onclick=function(){sendAns(+b.dataset.i,b)}})}
+function sendAns(c,b){if(S.sending)return;S.sending=1;beep(520,.08);if(b)b.classList.add('pick');Array.prototype.forEach.call(document.querySelectorAll('.ans'),function(x){if(x!==b)x.classList.add('dim')});
+ P('answer',c).then(function(r){S.sending=0;S.sig='';tick()}).catch(function(){S.sending=0;$('net').style.display='block'})}
+function timer(){clearInterval(S.timer);var f=function(){var st=S.tm;if(!st||!$('tr'))return;var left=st.limit-(Date.now()+S.off-st.qStart);if(left<0)left=0;var t=$('tm');if(t)t.textContent=Math.ceil(left/1000);$('tr').style.width=Math.max(0,Math.min(100,left/st.limit*100))+'%';if(left<=0)clearInterval(S.timer)};f();S.timer=setInterval(f,200)}
+function renderRes(st){var l=st.last||{};var pl=st.qt==='poll';var cls=pl?'nn':l.no?'nn':l.ok?'ok':'no';var head=pl?'👍 Thanks!':l.no?'⏰ Time\'s up':l.ok?'✔ Correct!':'✖ Wrong';if(st.q===undefined&&l.ok)beep(784,.18),vib(60);else if(!l.ok)vib([40,40,40]);
+ var h='<div class="res '+cls+'"><h1>'+head+'</h1>'+(l.ok?'<div class="score">+'+l.pts+'</div>':'<div style="font-size:18px;margin-top:6px">'+(pl?'Your vote is counted':st.right?'Answer: <b>'+esc(st.right)+'</b>':'No points this time')+'</div>')+(st.st>=2?'<div class="flame">🔥 '+st.st+' in a row</div>':'')+'</div>';
+ h+='<div class="pill" style="font-size:20px">Rank #'+st.rank+' of '+st.total+(st.prev&&st.prev>st.rank?' ▲':st.prev&&st.prev<st.rank?' ▼':'')+'</div><div class="pill">'+st.score+' pts</div>';
+ if(st.ph==='lb'&&st.top)h+='<div class="lb">'+st.top.map(function(t,i){return'<div class="'+(t[0]===st.name?'me':'')+'"><span>'+(i+1)+'. '+esc(t[0])+'</span><span>'+t[1]+'</span></div>'}).join('')+'</div>';view(h)}
+
+/* ---------- exam ---------- */
+function renderExam(st){S.st=st;
+ if(st.ph==='lobby'){if(S.sig!=='L'){S.sig='L';view('<div class="big">📝</div><h1>You\'re in!</h1><div class="pill" style="font-size:22px">'+esc(st.name)+'</div><p style="opacity:.85">'+esc(st.title)+'<br>Waiting for your teacher to start the exam…</p><div class="spin"></div>')}return}
+ if(st.ph==='exam'){if(!S.exam&&!S.loading){S.loading=1;P('exam').then(function(p){S.loading=0;if(p.wait)return;S.exam=p;S.ans=p.a||{};S.cur=0;S.off=p.now-Date.now();S.sig='E';if(p.sub){examDone(st,true)}else drawExam()}).catch(function(){S.loading=0})}return}
+ if(st.ph==='final'){if(S.sig!=='F'){S.sig='F';saveNow(function(){examEnd(st)})}return}}
+function qNum(){return S.exam.q.length}
+function drawExam(){var ex=S.exam,q=ex.q[S.cur],a=S.ans[q.i],n=ex.q.length;
+ var h='<div class="exam"><div class="bar"><span class="pill">'+(S.cur+1)+' / '+n+'</span><div class="t" id="tm"></div></div><div class="track"><i id="tr"></i></div><div class="ex-body"><div class="qc">'+(q.img?'<img src="'+esc(q.img)+'" alt="">':'')+'<h2>'+esc(q.q)+'</h2>';
+ if(q.type==='type')h+='<input id="ty" maxlength="60" placeholder="Type your answer" value="'+esc(a||'')+'" autocomplete="off">';
+ else q.o.forEach(function(o,i){h+='<button class="opt'+(a===i?' on':'')+'" data-i="'+i+'">'+SH[q.o.length===2&&i===1?1:i]+'<span>'+esc(o)+'</span></button>'});
+ h+='</div></div><div class="dots">'+ex.q.map(function(x,i){return'<b class="'+(S.ans[x.i]!==undefined&&S.ans[x.i]!==null&&S.ans[x.i]!==''?'done':'')+(i===S.cur?' cur':'')+'" data-d="'+i+'">'+(i+1)+'</b>'}).join('')+'</div><div class="nav"><button class="btn ghost" id="pv">‹ Back</button>'+(S.cur<n-1?'<button class="btn acc" id="nx">Next ›</button>':'<button class="btn acc" id="sm">Submit exam</button>')+'</div></div>';
+ view(h,'st');S.tm={limit:ex.limit,qStart:S.st.qStart};timer();
+ Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){b.onclick=function(){S.ans[q.i]=+b.dataset.i;dirty();drawExam()}});
+ if($('ty'))$('ty').oninput=function(){S.ans[q.i]=this.value;dirty()};
+ Array.prototype.forEach.call(document.querySelectorAll('.dots b'),function(b){b.onclick=function(){S.cur=+b.dataset.d;saveNow();drawExam()}});
+ $('pv').onclick=function(){if(S.cur>0){S.cur--;saveNow();drawExam()}};if($('nx'))$('nx').onclick=function(){S.cur++;saveNow();drawExam()};if($('sm'))$('sm').onclick=askSubmit}
+function dirty(){S.dirty=true;clearTimeout(S.saveT);S.saveT=setTimeout(function(){saveNow()},1200)}
+function saveNow(cb){clearTimeout(S.saveT);if(!S.exam){cb&&cb();return}P('save',{a:S.ans}).then(function(){S.dirty=false;cb&&cb()}).catch(function(){cb&&cb()})}
+function askSubmit(){var left=S.exam.q.filter(function(x){var v=S.ans[x.i];return v===undefined||v===null||v===''}).length;$('mt').textContent='Submit your exam?';$('mp').textContent=left?left+' question'+(left>1?'s are':' is')+' still empty. You cannot change your answers after you submit.':'You cannot change your answers after you submit.';$('mod').classList.add('on');$('mn').onclick=function(){$('mod').classList.remove('on')};$('my').onclick=function(){$('mod').classList.remove('on');clearInterval(S.timer);P('submit',{a:S.ans}).then(function(){S.sig='D';examDone(S.st,true)}).catch(function(){$('net').style.display='block'})}}
+function examDone(st,sub){clearInterval(S.timer);view('<div class="big">✅</div><h1>Exam submitted</h1><p style="opacity:.9">Thank you, '+esc(st.name)+'.<br>Your teacher will share your result.</p><div class="spin"></div>')}
+function examEnd(st){clearInterval(S.timer);clearInterval(S.poll);view('<div class="big">🎓</div><h1>Exam finished</h1>'+(st.show&&st.score!==undefined?'<div class="card"><p class="sub">Your score</p><div class="score" style="color:var(--ink)">'+st.score+' / '+st.total+'</div></div>':'<p style="opacity:.9">Your teacher will share your result.</p>'))}
+
+/* ---------- boot ---------- */
+(function(){theme('excel');var saved=PIN0&&lsGet('qz_'+PIN0);if(saved){try{var o=JSON.parse(saved);if(o&&o.pid){S.pid=o.pid;S.name=o.name;P('info').then(function(r){if(r&&r.mode){S.mode=r.mode;theme(r.theme);start()}else joinView()}).catch(function(){joinView()});return}}catch(e){}}joinView()})();
+</script></body></html>
