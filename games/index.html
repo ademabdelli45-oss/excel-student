@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Game Zone · Excel Language Center</title>
+<meta name="theme-color" content="#06101a">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://skmdfluinkkdgyzgvuph.supabase.co" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gz.css?v=1">
+</head><body>
+<div class="aur"><i></i><i></i><i></i><i></i></div><canvas id="stars"></canvas><div class="grain"></div><div class="spot" id="spot"></div>
+
+<header class="top" id="top">
+ <a class="brand" href="./"><img src="../logo_white.png" alt="Excel"><span>Game Zone</span></a>
+ <span class="grow"></span>
+ <button class="hb ghost" id="who" hidden></button>
+ <button class="hb cta" id="add"><b>＋</b> Add a game</button>
+</header>
+
+<section class="hero">
+ <div class="hl">
+  <div class="kick reveal">Excel Language Center · Classroom games</div>
+  <h1 class="title" id="title"><span class="ln">Play.</span><span class="ln">Speak.</span><span class="ln grad">Win.</span></h1>
+  <p class="sub reveal" style="--d:.5s">Games made by our teachers for the projector, the classroom and the Activity Hour. Pick one, press play, and the whole room is speaking English.</p>
+  <div class="stats reveal" style="--d:.65s"><div><b id="st-g">0</b><span>games</span></div><div><b id="st-t">0</b><span>teacher creators</span></div><div><b id="st-p">0</b><span>plays</span></div></div>
+  <div class="hcta reveal" style="--d:.8s"><a class="btn big" href="#all">Browse games ↓</a><button class="btn big ghost" id="add2">＋ Add your own</button></div>
+ </div>
+ <div class="hr"><div class="deck" id="deck"></div></div>
+</section>
+
+<section class="wrap" id="all">
+ <div class="bar">
+  <h2 class="sec">All games</h2>
+  <div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search games, teachers…" autocomplete="off"></div>
+  <div class="sort"><button data-s="new" aria-pressed="true">Newest</button><button data-s="pop">Most played</button></div>
+ </div>
+ <div class="chips" id="chips"><span class="pill" id="pill"></span></div>
+ <div class="grid" id="grid"></div>
+ <div class="empty" id="empty" hidden><div>🔎</div>No games found. Try another word.</div>
+</section>
+
+<footer class="foot">Made with ❤️ by the Excel teachers · <a href="#" id="add3">Add your game</a></footer>
+
+<div class="modal" id="modal" hidden><div class="mbg" data-close></div><div class="mbox" id="mbox"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="gz.js?v=1"></script>
+<script src="gzapp.js?v=1"></script>
+</body></html>

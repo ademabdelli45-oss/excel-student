@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Game Zone · Excel</title><meta name="theme-color" content="#06101a">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Plus+Jakarta+Sans:wght@600;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#06101a;color:#f5fbfa;font-family:'Plus Jakarta Sans',system-ui,sans-serif;overflow:hidden}
+#fr{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#06101a}
+.ctl{position:fixed;top:10px;left:50%;z-index:10;display:flex;gap:6px;padding:6px;border-radius:16px;background:rgba(6,16,26,.82);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translate(-50%,0);transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .45s}
+.ctl.hide{transform:translate(-50%,-140%);opacity:0}
+.ctl a,.ctl button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:11px;border:0;background:rgba(255,255,255,.08);color:#fff;font:800 14px 'Plus Jakarta Sans',sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.ctl a:hover,.ctl button:hover{background:rgba(255,255,255,.16)}
+.ctl .t{padding:0 10px;color:#b4cccc;font-weight:700;max-width:40vw;overflow:hidden;text-overflow:ellipsis}
+.tab{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9;width:70px;height:16px;border-radius:0 0 12px 12px;background:rgba(255,255,255,.18);cursor:pointer}
+.ld{position:fixed;inset:0;display:grid;place-items:center;text-align:center;z-index:5;background:radial-gradient(circle at 50% 40%,#10324a,#06101a 70%);transition:opacity .6s}
+.ld.gone{opacity:0;pointer-events:none}
+.ld b{display:block;font-size:72px;animation:bob 1.4s ease-in-out infinite}
+.ld h1{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(30px,5vw,56px);margin:10px 0 6px}
+.ld p{color:#b4cccc;margin:0}
+.bar{width:220px;height:6px;border-radius:99px;background:rgba(255,255,255,.12);margin:22px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#4cb7a5,#8b5cf6,#f472b6);animation:ld 1.1s ease-in-out infinite}
+@keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-6deg)}}
+.ld a{display:inline-block;margin-top:20px;color:#8fe3d3;font-weight:800}
+</style></head><body>
+<div class="ld" id="ld"><div><b id="le">🎮</b><h1 id="lt">Loading game…</h1><p id="la">Excel Game Zone</p><div class="bar"><i></i></div></div></div>
+<div class="tab" id="tab" title="Show menu"></div>
+<div class="ctl" id="ctl"><a href="./">← Game Zone</a><span class="t" id="ct"></span><button id="fs">⛶ Full screen</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="gz.js?v=1"></script>
+<script>
+(async function(){
+ const P=new URLSearchParams(location.search),ctl=$('#ctl');let hideT;
+ const show=()=>{ctl.classList.remove('hide');clearTimeout(hideT);hideT=setTimeout(()=>ctl.classList.add('hide'),3000)};
+ addEventListener('pointermove',e=>{if(e.clientY<70)show()},{passive:true});$('#tab').onclick=show;show();
+ $('#fs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else(d.documentElement.requestFullscreen||function(){}).call(d.documentElement)};
+ const fail=m=>{$('#le').textContent='😕';$('#lt').textContent=m;$('#la').innerHTML='<a href="./">← Back to the Game Zone</a>';$('.bar').remove()};
+ const head=g=>{document.title=g.title+' · Game Zone';$('#ct').textContent=(g.emoji||'🎮')+' '+g.title;$('#le').textContent=g.emoji||'🎮';$('#lt').textContent=g.title;$('#la').textContent='by '+(g.author||'Teacher')};
+ const fr=document.createElement('iframe');fr.id='fr';fr.setAttribute('allow','autoplay; fullscreen; microphone; camera; clipboard-write');fr.setAttribute('allowfullscreen','');
+ fr.onload=()=>setTimeout(()=>$('#ld').classList.add('gone'),250);
+ if(P.get('b')){const g=BUILTIN.find(x=>x.id==='b:'+P.get('b'));if(!g||!g.file)return fail('Game not found');head(g);fr.src=g.file;document.body.appendChild(fr);return}
+ const id=P.get('g');if(!id)return fail('Game not found');
+ let g;try{g=await rpc('gz_get',{p_id:id})}catch(e){return fail('Could not load the game. Check the internet.')}
+ if(!g)return fail('This game was removed');head(g);
+ const K='gz_ls_'+g.id;let saved={};try{saved=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+ addEventListener('message',e=>{if(e.source!==fr.contentWindow||!e.data||e.data.gz!=='ls'||e.data.g!==g.id)return;try{const s=JSON.stringify(e.data.d);if(s.length<800000)localStorage.setItem(K,s)}catch(x){}});
+ fr.setAttribute('sandbox',SANDBOX);fr.srcdoc=withShim(g.html,g.id,saved);document.body.appendChild(fr);
+})();
+</script></body></html>
