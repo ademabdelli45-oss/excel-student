@@ -92,7 +92,7 @@ main{min-height:0;display:grid;gap:1.2vw}
 <div class="bg"><i></i><i></i><i></i></div><div class="net" id="net">Connection lost. Reconnecting…</div>
 <div id="root"></div><canvas class="conf" id="conf"></canvas>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="qr.js?v=1"></script><script src="content.js?v=2"></script><script src="common.js?v=2"></script>
+<script src="qr.js?v=1"></script><script src="content.js?v=2"></script><script src="common.js?v=2"></script><script src="tour.js?v=1"></script>
 <script>
 let H=null;try{H=JSON.parse(localStorage.getItem('pu_host')||'null')}catch(e){}
 const urlS=(location.search.match(/[?&]s=(\d{4})/)||[])[1];if(H&&urlS&&H.id!==urlS)H=null;
@@ -130,14 +130,16 @@ function remember(groups){const k='pu_hist_'+H.id,h=JSON.parse(localStorage.getI
 /* ---------- views ---------- */
 function startView(){$('#root').innerHTML=`<div class="shell" style="grid-template-rows:1fr"><div class="start rise"><img src="../logo_white.png" alt="Excel" style="height:56px;margin-bottom:18px"><h1>Pair Up</h1><p class="mut" style="font-size:20px;margin:6px 0 0">The Activity Hour game. Students scan, get paired by level, and complete speaking missions together.</p>
  <div class="steps"><div><b>📱</b>Students scan the QR and choose their level</div><div><b>🎲</b>You press <b>Pair up</b>. Phones count down and reveal partners</div><div><b>🏆</b>3 missions per round, live points and leaderboard</div></div>
+ <div style="display:flex;gap:10px;justify-content:center;margin:0 0 18px"><button class="btn ghost" data-tour="teacher">📖 Teacher guide</button><button class="btn ghost" data-tour="students">🎓 Show students how to play</button></div>
  <input id="tt" class="inp" maxlength="60" placeholder="Session name (optional), e.g. Activity Hour · One South" style="text-align:center;margin-bottom:14px"><button class="btn go" id="mk" style="min-width:320px">Start a new game</button>
  ${H?`<p style="margin-top:16px"><button class="btn ghost" id="rs">Continue game ${H.id}</button></p>`:''}</div></div>`;
  $('#mk').onclick=async()=>{const b=$('#mk');b.disabled=true;b.textContent='Creating…';try{const r=await rpc('live_create',{p_title:$('#tt').value.trim()||'Activity Hour'});H=r;localStorage.setItem('pu_host',JSON.stringify(H));history.replaceState(null,'','?s='+H.id);boot()}catch(e){b.disabled=false;b.textContent='Start a new game';toast('Could not create the game. Check the internet.')}};
- if($('#rs'))$('#rs').onclick=()=>{history.replaceState(null,'','?s='+H.id);boot()}}
+ if($('#rs'))$('#rs').onclick=()=>{history.replaceState(null,'','?s='+H.id);boot()};
+ if(window.PU_TOUR&&!PU_TOUR.seen('teacher'))setTimeout(()=>PU_TOUR.open('teacher'),500)}
 function header(){const s=D.s,g=GAMES[s.game]||GAMES.talk;
  return `<header><img src="../logo_white.png" alt="Excel"><h1>Pair Up</h1><span class="pill">${E(s.title||'Activity Hour')}</span>${s.status==='paired'?`<span class="pill live">Round ${s.round} · ${g.i} ${E(g.n)}</span>`:`<span class="pill">${s.status==='ended'?'Finished':'Lobby'}${s.round?' · '+s.round+' round'+(s.round>1?'s':'')+' played':''}</span>`}
  <span class="grow"></span>${s.status==='paired'&&s.secs?'<span class="timer" id="tm">--:--</span>':''}
- <button class="ib" id="snd" title="Sound">${UI.sound?'🔊':'🔇'}</button><button class="ib" id="fs" title="Full screen">⛶</button></header>`}
+ <button class="btn ghost" data-tour="students" style="min-height:0;height:2.8vw;min-height:40px;font-size:1em;padding:0 1em" title="Show students how to play">🎓 Students guide</button><button class="ib" data-tour="teacher" title="Teacher guide">📖</button><button class="ib" id="snd" title="Sound">${UI.sound?'🔊':'🔇'}</button><button class="ib" id="fs" title="Full screen">⛶</button></header>`}
 function gamePicker(){return `<div class="grp"><b>Game</b>${Object.entries(GAMES).map(([k,g])=>`<button class="opt" data-g="${k}" style="--c:${g.c}" aria-pressed="${UI.game===k}">${g.i} ${E(g.n)}</button>`).join('')}<button class="opt" data-g="rand" aria-pressed="${UI.game==='rand'}">🎲 Surprise</button></div>`}
 function setPicker(){return `<div class="grp"><b>Groups</b>${[[2,'Pairs'],[3,'Threes'],[4,'Fours']].map(([v,l])=>`<button class="opt" data-sz="${v}" aria-pressed="${UI.size===v}">${l}</button>`).join('')}</div>
  <div class="grp"><b>Timer</b>${[0,5,8,10,15].map(v=>`<button class="opt" data-mn="${v}" aria-pressed="${UI.mins===v}">${v?v+' min':'Off'}</button>`).join('')}</div>`}

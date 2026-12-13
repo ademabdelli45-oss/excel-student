@@ -64,7 +64,7 @@ body{overflow-x:hidden}
 <div class="bg"><i></i><i></i><i></i></div><div class="net" id="net">Reconnecting… keep this page open</div>
 <main class="wrap" id="app"></main><div id="ov"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="content.js?v=2"></script><script src="common.js?v=2"></script>
+<script src="content.js?v=2"></script><script src="common.js?v=2"></script><script src="tour.js?v=1"></script>
 <script>
 const SID=((location.search.match(/[?&]s=(\d{4})(?:&|$)/)||[])[1])||'';
 const LSK='pu_me_'+SID;let ME=null;try{ME=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}
@@ -77,13 +77,13 @@ let wl=null;async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await 
 
 /* ---------- views ---------- */
 function codeView(){VIEW='code';$('#app').innerHTML=`<img class="logo" src="../logo_white.png" alt="Excel"><div class="hero rise"><h1>Pair Up</h1><p>Activity Hour · speak, team up, win</p></div>
- <div class="card rise"><span class="lbl" style="margin-top:0">Game code</span><input id="cd" class="inp" inputmode="numeric" maxlength="4" placeholder="4 digits on the big screen" style="font-size:26px;letter-spacing:.3em;text-align:center"><button id="go" class="btn full" style="margin-top:14px">Continue</button></div>`;
+ <div class="card rise"><span class="lbl" style="margin-top:0">Game code</span><input id="cd" class="inp" inputmode="numeric" maxlength="4" placeholder="4 digits on the big screen" style="font-size:26px;letter-spacing:.3em;text-align:center"><button id="go" class="btn full" style="margin-top:14px">Continue</button><button class="btn ghost full" data-tour="students" style="margin-top:10px">❓ How to play</button></div>`;
  const go=()=>{const v=$('#cd').value.replace(/\D/g,'');if(v.length===4)location.href='?s='+v;else toast('Type the 4-digit code')};$('#go').onclick=go;$('#cd').onkeydown=e=>{if(e.key==='Enter')go()}}
 function joinView(msg){VIEW='join';const nm=localStorage.getItem('pu_name')||'';
  $('#app').innerHTML=`<img class="logo" src="../logo_white.png" alt="Excel"><div class="hero rise"><h1>Pair Up</h1><p>Game <b>${SID}</b> · ${E((D.s&&D.s.title)||'Activity Hour')}</p></div>
  <div class="card rise"><span class="lbl" style="margin-top:0">Your name</span><input id="nm" class="inp" maxlength="24" autocomplete="given-name" placeholder="First name" value="${E(nm)}">
  <span class="lbl">Your level</span><div class="lv">${LEVELS.map(l=>`<button data-l="${l[0]}" style="--c:${LV_COLOR[l[0]]}" aria-pressed="${myLvl===l[0]}"><i>${l[2]}</i>${l[1]}</button>`).join('')}</div>
- <div class="err" id="er">${E(msg||'')}</div><button id="jn" class="btn full" style="margin-top:6px">Join the game</button></div>
+ <div class="err" id="er">${E(msg||'')}</div><button id="jn" class="btn full" style="margin-top:6px">Join the game</button><button class="btn ghost full" data-tour="students" style="margin-top:10px">❓ How to play</button></div>
  <p class="center mut sm" style="margin-top:16px">Not sure of your level? Choose the one on your class name.</p>`;
  $$('.lv button').forEach(b=>b.onclick=()=>{myLvl=b.dataset.l;$$('.lv button').forEach(x=>x.setAttribute('aria-pressed',x===b));buzz(8)});
  $('#jn').onclick=join;$('#nm').onkeydown=e=>{if(e.key==='Enter')join()}}
