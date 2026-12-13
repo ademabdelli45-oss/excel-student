@@ -43,8 +43,8 @@ h=h.replace("if(CODE)enter();","$('gate').style.display='none';SBC.auth.getSessi
 h=h.replace('<script>\n/* =============== BUILT-IN CONTENT','<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>\n<script src="content.js?v=2"></script>\n<script src="content2.js?v=1"></script>\n<script>\n/* =============== BUILT-IN CONTENT',1)
 assert 'content.js' in h and 'google.script' not in h, [m.start() for m in re.finditer('google.script',h)]
 assert '<?' not in h, h[h.find('<?')-80:h.find('<?')+80]
-h=h.replace('</head>','<link rel="stylesheet" href="fx.css?v=1">\n</head>',1)
-h=h.replace('</body>','<script src="fx.js?v=1"></script>\n</body>',1)
+h=h.replace('</head>','<link rel="stylesheet" href="fx.css?v=2">\n</head>',1)
+h=h.replace('</body>','<script src="fx.js?v=2"></script>\n</body>',1)
 h=h.replace('<h1>🎮 Excel Game Zone</h1>','<h1>🎮 Classroom Games</h1>',1)
 h=h.replace('<head>','<head>\n<meta charset="utf-8"><title>Classroom Games · Excel Game Zone</title>',1)
 h=h.replace('<title>','<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>"><title>',1)
