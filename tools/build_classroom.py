@@ -44,7 +44,7 @@ h=h.replace('<script>\n/* =============== BUILT-IN CONTENT','<script src="https:
 assert 'content.js' in h and 'google.script' not in h, [m.start() for m in re.finditer('google.script',h)]
 assert '<?' not in h, h[h.find('<?')-80:h.find('<?')+80]
 h=h.replace('</head>','<link rel="stylesheet" href="fx.css?v=3">\n</head>',1)
-h=h.replace('</body>','<script src="fx.js?v=3"></script>\n</body>',1)
+h=h.replace('</body>','<script src="fx.js?v=4"></script>\n</body>',1)
 h=h.replace('<h1>🎮 Excel Game Zone</h1>','<h1>🎮 Classroom Games</h1>',1)
 h=h.replace('<head>','<head>\n<meta charset="utf-8"><title>Classroom Games · Excel Game Zone</title>',1)
 h=h.replace('<title>','<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>"><title>',1)
@@ -72,5 +72,12 @@ P("function edParse(){const ct=$('eg').value;return $('ex').value.split('\\n').m
 P("'✅ '+d.length+' item'+(d.length>1?'s':'')+' recognised.'","'✅ '+d.length+' item'+(d.length>1?'s':'')+' recognised.'+(edBad()?' ⚠️ '+edBad()+' line(s) not recognised – check them.':'')")
 P("';animation-delay:'+i*25+'ms\" onclick=\"bbClick(","(G.bbAnim?';animation:none':';animation-delay:'+i*25+'ms')+'\" onclick=\"bbClick(")
 P("function bbPanel(h){","function bbPanel(h){G.bbAnim=1;")
+P("if(G.ct==='flags'){const c=opt('cont');if(c&&c!=='All continents')all=all.filter(x=>x[2]===c)}return all}",
+  "if(G.ct==='flags'){const c=opt('cont');if(c&&c!=='All continents')all=all.filter(x=>x[2]===c)}{const seen=new Set();all=all.filter(x=>{const q=JSON.stringify(Array.isArray(x)?x[0]:x).toLowerCase().replace(/\\s+/g,' ');if(seen.has(q))return false;seen.add(q);return true})}return all}")
+P("const want=G.game==='boom'?Math.ceil(n*.8):n;","const want=G.game==='boom'&&opt('sp')!=='Off'?Math.ceil(n*.8):n;")
+P("$('op_cont')&&($('op_cont').onchange=pickQ);","$('op_cont')&&($('op_cont').onchange=pickQ);$('op_sp')&&($('op_sp').onchange=pickQ);")
+P(".filter(x=>x.w.length>=3&&x.w.length<=N).slice(0,+G.o.n||8);",".filter(x=>x.w.length>=3).slice(0,+G.o.n||8);const tooLong=words.filter(x=>x.w.length>N).length;words.splice(0,words.length,...words.filter(x=>x.w.length<=N));")
+P("if(placed.length<words.length||!placed.length)","if(placed.length<words.length+tooLong||!placed.length)")
+
 open('games/classroom/index.html','w').write(h)
 print('ok',len(h))

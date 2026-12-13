@@ -13,7 +13,7 @@
   const T=new Set(),st0=window.setTimeout.bind(window),ct0=window.clearTimeout.bind(window);
   window.setTimeout=function(f,ms){let id;id=st0(function(){T.delete(id);if(typeof f==='function')return f.apply(this,arguments)},ms);if(stage.style.display!=='none')T.add(id);return id};
   window.clearTimeout=function(id){T.delete(id);return ct0(id)};
-  function killTimers(){T.forEach(id=>ct0(id));T.clear();document.querySelectorAll('.gz-intro,.gz-flash,.gz-boom,.gz-pop').forEach(e=>e.remove());const m=document.getElementById('modal');if(m)m.style.display='none'}
+  function killTimers(){T.forEach(id=>ct0(id));T.clear();document.querySelectorAll('.gz-intro,.gz-flash,.gz-boom,.gz-pop').forEach(e=>e.remove());const m=document.getElementById('modal');if(m)m.style.display='none';const t=document.getElementById('toast');if(t)t.classList.remove('on')}
   let wasOpen=false,lastGame='';
   new MutationObserver(()=>st0(()=>{const open=getComputedStyle(stage).display!=='none';if(!open&&wasOpen)killTimers();if(open&&(!wasOpen||gameId()!==lastGame)){lastGame=gameId();decals(lastGame);intro(lastGame)}wasOpen=open},40)).observe(stage,{attributes:true,attributeFilter:['style']});
   /* keep the drawing when the screen size changes */
