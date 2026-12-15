@@ -70,7 +70,7 @@ body{overflow-x:hidden}
 .mbar b{display:block;font-size:16px;line-height:1.2}.mbar span{display:block;font-size:9.5px;font-weight:800;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
 .mbar .ok{opacity:1;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.45)}.mbar .ok b{color:var(--green)}
 .mbar .now{opacity:1;background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent)}.mbar .now span{color:var(--tx)}
-.how{padding:10px 14px;border-radius:16px;border-left:4px solid var(--c);background:rgba(255,255,255,.04);font-size:14px;color:var(--tx2);margin-bottom:12px}.how b{color:var(--tx);font-size:12px;letter-spacing:.1em;text-transform:uppercase}.how .ar,.how .zh{margin-top:4px}
+.how{padding:10px 14px;border-radius:16px;border-left:4px solid var(--c);background:rgba(255,255,255,.04);font-size:14px;color:var(--tx2);margin-top:14px}.how b{color:var(--tx);font-size:12px;letter-spacing:.1em;text-transform:uppercase}.how .ar,.how .zh{margin-top:4px}
 .mq{padding:18px 16px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(18,44,58,.96),rgba(10,28,40,.96));box-shadow:0 18px 50px rgba(0,0,0,.3)}
 .mq .qn{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal2)}
 .mq .en{font-family:var(--disp);font-size:21px;font-weight:700;line-height:1.3;margin-top:8px}.mq .en.big2{font-size:24px}
@@ -110,7 +110,7 @@ body{overflow-x:hidden}
 <div class="bg"><i></i><i></i><i></i></div><div class="net" id="net">Reconnecting… keep this page open</div>
 <main class="wrap" id="app"></main><div id="ov"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="content.js?v=3"></script><script src="match.js?v=1"></script><script src="common.js?v=2"></script><script src="tour.js?v=1"></script>
+<script src="content.js?v=3"></script><script src="match.js?v=1"></script><script src="common.js?v=2"></script><script src="tour.js?v=2"></script>
 <script>
 const SID=((location.search.match(/[?&]s=(\d{4})(?:&|$)/)||[])[1])||'';
 const LSK='pu_me_'+SID;let ME=null;try{ME=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}
@@ -192,8 +192,8 @@ function mState(m){const s=D.s,ms=mates(m),A=D.acts.filter(a=>a.round===s.round&
  const my=cur<6?ans.filter(a=>a.player_id===m.id&&a.stage===cur):[];
  return {cur,ms,N,ans,my,mineDone:cur<6&&(mine(cur)||my.length>=STAGES[cur-1].n_q),q:my.length+1}}
 function stageBar(cur){return `<div class="mbar">${STAGES.map((g,i)=>`<div class="${i+1<cur?'ok':i+1===cur?'now':''}" style="--c:${g.c}"><b>${i+1<cur?'✓':g.i}</b><span>${E(g.n)}</span></div>`).join('')}</div>`}
-function mHead(m,st){const ms=mates(m),others=ms.filter(x=>x.id!==m.id),[em,c]=team(m.grp),g=STAGES[st-1]||STAGES[4];
- return `<div class="mtop"><div class="mtitle"><span class="mi" style="--c:${g.c}">${g.i}</span><div><div class="mut sm" style="font-weight:800;letter-spacing:.08em">ROUND ${Math.min(st,5)} OF 5</div><h2>${E(g.n)}</h2></div></div><span class="grow"></span><span class="tm" id="tm"></span><div class="mpts"><b>${m.points}</b><span>pts</span></div></div>
+function mHead(m,st){const ms=mates(m),others=ms.filter(x=>x.id!==m.id),[em,c]=team(m.grp),g=st>5?{i:'🏆',n:'Match complete',c:'#fbbf24'}:STAGES[st-1];
+ return `<div class="mtop"><div class="mtitle"><span class="mi" style="--c:${g.c}">${g.i}</span><div><div class="mut sm" style="font-weight:800;letter-spacing:.08em">${st>5?'ALL 5 ROUNDS DONE':'ROUND '+st+' OF 5'}</div><h2>${E(g.n)}</h2></div></div><span class="grow"></span><span class="tm" id="tm"></span><div class="mpts"><b>${m.points}</b><span>pts</span></div></div>
  ${stageBar(st)}
  <div class="teamline" style="--c:${c}"><span class="e">${em}</span><span class="grow">With ${others.map(o=>'<b>#'+o.num+' '+E(o.name)+'</b>').join(' & ')||'…'}<br><span class="mut sm">You are #${m.num}${ms.length>1?' · player '+m.role:''} · ${lvEmoji(m.band)} ${E(lvName(m.band||'be'))} level</span></span><button class="tgl" id="tg" title="Arabic / Chinese help">${TR?'عربي/中文 ✓':'عربي/中文'}</button></div>`}
 function howTo(g){return `<div class="how" style="--c:${g.c}"><b>How to play</b><div>${E(g.d)}</div>${TR?`<div class="ar">${E(g.dar)}</div><div class="zh">${E(g.dzh)}</div>`:''}</div>`}
@@ -238,7 +238,7 @@ function matchHtml(m){const S=mState(m),set=mSet(m);
   <div class="sline" id="slots">${MS.pick.length?MS.pick.map((ti,j)=>`<button class="wd on" data-u="${j}">${E(tiles[ti])}</button>`).join(''):'<span class="mut">Tap the words in the right order…</span>'}</div>
   <div class="tiles words">${tiles.map((w,i)=>`<button class="wd" data-t="${i}" ${MS.pick.includes(i)?'disabled':''}>${E(w)}</button>`).join('')}</div>
   <div class="acts two" style="margin-top:12px"><button class="act" id="bk">⌫ Back</button><button class="act" id="cl">↺ Clear</button></div></div>`}
- return head+howTo(g)+body}
+ return head+body+howTo(g)}
 function mTeamResult(m,S,q,set){const P=set.team[q-1],A=S.ans.filter(a=>a.stage===2&&a.q===q),ok=A.length&&A.every(a=>a.ok);
  return `<div class="tres ${ok?'ok':'no'} pop">${ok?'✅ Puzzle '+q+' solved together! +12 each':'❌ Puzzle '+q+': the answer was <b>'+E(P.o[P.k])+'</b>'}</div>`}
 function mDone(m,S){const firsts={};S.ans.filter(a=>a.first).forEach(a=>firsts[a.player_id]=(firsts[a.player_id]||0)+1);
