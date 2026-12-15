@@ -109,11 +109,11 @@ main.lobby,main.round{grid-template-columns:1fr!important}
 <div class="bg"><i></i><i></i><i></i></div><div class="net" id="net">Connection lost. Reconnecting…</div>
 <div id="root"></div><canvas class="conf" id="conf"></canvas>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="qr.js?v=1"></script><script src="content.js?v=2"></script><script src="common.js?v=2"></script><script src="tour.js?v=1"></script>
+<script src="qr.js?v=1"></script><script src="content.js?v=3"></script><script src="common.js?v=2"></script><script src="tour.js?v=1"></script>
 <script>
 let H=null;try{H=JSON.parse(localStorage.getItem('pu_host')||'null')}catch(e){}
 const urlS=(location.search.match(/[?&]s=(\d{4})/)||[])[1];if(H&&urlS&&H.id!==urlS)H=null;
-const D={s:null,players:[],acts:[],ev:[],fin:[]};const UI={game:localStorage.getItem('pu_g')||'talk',size:+(localStorage.getItem('pu_sz')||2),mins:+(localStorage.getItem('pu_m')||8),tab:'players',sound:localStorage.getItem('pu_snd')!=='0'};
+const D={s:null,players:[],acts:[],ev:[],fin:[]};const UI={game:localStorage.getItem('pu_g')||'match',size:+(localStorage.getItem('pu_sz')||2),mins:+(localStorage.getItem('pu_m')||8),tab:'players',sound:localStorage.getItem('pu_snd')!=='0'};
 const JOIN=new URL('./',location.href).href;
 const joinUrl=()=>JOIN+'?s='+H.id;
 function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}
@@ -169,7 +169,7 @@ function lobbyView(){const s=D.s,P=D.players.slice().sort((a,b)=>a.num-b.num);co
 function roundView(){const s=D.s,G={};D.players.forEach(p=>{if(p.grp!=null)(G[p.grp]=G[p.grp]||[]).push(p)});
  const A=D.acts.filter(a=>a.round===s.round),fin=[];
  const cards=Object.keys(G).map(Number).sort((a,b)=>a-b).map(g=>{const ms=G[g].sort((a,b)=>(a.role||'').localeCompare(b.role||'')),[em,c]=team(g);
-  const prog=[1,2,3].map(t=>{const n=A.filter(a=>a.grp===g&&a.task===t).length;return n>=ms.length?'on':n?'half':''});
+  const prog=(D.s.game==='match'?[1,2,3,4,5]:[1,2,3]).map(t=>{const n=A.filter(a=>a.grp===g&&a.task===t).length;return n>=ms.length?'on':n?'half':''});
   const done=prog.every(x=>x==='on');const rk=done?(D.fin.find(e=>e.data&&e.data.grp===g&&e.data.round===s.round)||D.fin.find(e=>e.data&&e.data.grp===g&&!e.data.round&&e.at>=s.round_at)||{}).data:null;
   const gk='g'+s.round+'_'+g;return `<div class="gc ${done?'fin':''}${SEEN.has(gk)?'':' new'}" data-gk="${gk}" style="--c:${c}"><div class="top"><span class="emo">${em}</span><div class="who">${ms.map(p=>`<span>#${p.num} ${E(p.name)}</span>`).join('')}</div>${rk&&rk.rank?`<span class="medal">${['🥇','🥈','🥉'][rk.rank-1]}</span>`:''}<span class="pts">${ms.reduce((t,p)=>t+p.points,0)}</span></div><div class="bar3">${prog.map(x=>`<i class="${x}"></i>`).join('')}</div><span class="band">${lvEmoji(ms[0].band)} ${E(lvName(ms[0].band||'be'))} tasks</span></div>`}).join('');
  const waiting=D.players.filter(p=>p.grp==null);

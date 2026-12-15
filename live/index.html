@@ -60,15 +60,61 @@ body{overflow-x:hidden}
 .pts{font-family:var(--disp);font-size:64px;font-weight:900;background:linear-gradient(90deg,#fbbf24,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tgl{font-size:12px;font-weight:800;color:var(--tx3);padding:6px 10px;border-radius:10px;border:1px solid var(--line)}
 .err{color:var(--red);font-weight:700;margin-top:10px;min-height:20px}
+/* 5-round match */
+.mtop{display:flex;align-items:center;gap:10px;margin-bottom:12px}.mtop .grow{flex:1}
+.mtitle{display:flex;align-items:center;gap:10px;min-width:0}.mtitle h2{font-size:22px}
+.mi{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--c) 25%,transparent);border:1.5px solid color-mix(in srgb,var(--c) 60%,transparent);flex-shrink:0}
+.mpts{text-align:center;line-height:1;padding:6px 10px;border-radius:12px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35)}.mpts b{display:block;font-family:var(--disp);font-size:20px;color:#fde68a}.mpts span{font-size:10px;font-weight:800;color:var(--tx3);text-transform:uppercase}
+.mbar{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:12px}
+.mbar div{text-align:center;padding:6px 2px 5px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);opacity:.55;min-width:0}
+.mbar b{display:block;font-size:16px;line-height:1.2}.mbar span{display:block;font-size:9.5px;font-weight:800;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.mbar .ok{opacity:1;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.45)}.mbar .ok b{color:var(--green)}
+.mbar .now{opacity:1;background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent)}.mbar .now span{color:var(--tx)}
+.how{padding:10px 14px;border-radius:16px;border-left:4px solid var(--c);background:rgba(255,255,255,.04);font-size:14px;color:var(--tx2);margin-bottom:12px}.how b{color:var(--tx);font-size:12px;letter-spacing:.1em;text-transform:uppercase}.how .ar,.how .zh{margin-top:4px}
+.mq{padding:18px 16px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(18,44,58,.96),rgba(10,28,40,.96));box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.mq .qn{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--teal2)}
+.mq .en{font-family:var(--disp);font-size:21px;font-weight:700;line-height:1.3;margin-top:8px}.mq .en.big2{font-size:24px}
+.mq .ex{margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(143,227,211,.1);color:var(--teal2);font-weight:600}
+.mq .tr{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:grid;gap:6px;color:var(--tx2)}
+.steps{margin:14px 0 0;padding-left:20px;color:var(--tx2);font-size:14px;line-height:1.7}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{min-height:56px;padding:12px 16px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.05);font-weight:800;font-size:17px;text-align:left;line-height:1.3;transition:transform .15s var(--spring),background .2s}
+.opt:active{transform:scale(.97)}.opt.right{background:rgba(52,211,153,.25);border-color:var(--green)}.opt.wrong{background:rgba(251,113,133,.2);border-color:var(--red)}.opt.sel{background:rgba(139,92,246,.25);border-color:#a78bfa}
+.clues{margin-top:12px;padding:12px;border-radius:18px;background:rgba(139,92,246,.1);border:1.5px dashed rgba(167,139,250,.55)}
+.cl-h{font-size:12px;font-weight:800;color:#c4b5fd;margin-bottom:8px}
+.clue{padding:10px 12px;border-radius:12px;background:rgba(4,13,20,.45);font-weight:700;font-size:17px;margin-top:6px}.clue .ar,.clue .zh{font-weight:500;font-size:14px;color:var(--tx2);margin-top:4px}
+.tres{padding:12px 14px;border-radius:16px;font-weight:800;margin-bottom:12px}.tres.ok{background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.5)}.tres.no{background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.45)}
+.beat{margin-top:10px;padding:8px 12px;border-radius:12px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.45);color:#fde68a;font-weight:800;font-size:14px;animation:pop .4s var(--spring) both}
+.emo2{font-size:76px;text-align:center;line-height:1.1;margin-top:8px}
+.slots{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:16px 0 4px}
+.slots span{width:40px;height:48px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font-family:var(--disp);font-size:26px;font-weight:900;text-transform:lowercase}
+.slots span.f{border-color:var(--teal2);background:rgba(143,227,211,.12)}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.tile{width:52px;height:56px;border-radius:14px;background:var(--grad);font-family:var(--disp);font-size:26px;font-weight:900;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .12s var(--spring)}
+.tile:active{transform:translateY(3px)}.tile[disabled]{opacity:.18;box-shadow:none}
+.sline{min-height:64px;margin-top:14px;padding:10px;border-radius:16px;border:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wd{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.08);border:1.5px solid var(--line);font-weight:800;font-size:17px}
+.tiles.words .wd{background:linear-gradient(135deg,rgba(59,130,246,.35),rgba(139,92,246,.35))}
+.wd.on{background:rgba(143,227,211,.16);border-color:var(--teal2)}.wd[disabled]{opacity:.18}
+.shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.mwait{padding:26px 18px}.mwait h2{font-size:22px;margin-top:6px}
+.sumg{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:18px}.sumg div{padding:12px 8px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}.sumg b{display:block;font-family:var(--disp);font-size:28px}.sumg span{font-size:12px;font-weight:700;color:var(--tx2)}
+.mflash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;animation:fl .95s var(--ease) both}
+.mflash.good{background:radial-gradient(circle,rgba(52,211,153,.45),rgba(4,13,20,.85) 70%)}.mflash.bad{background:radial-gradient(circle,rgba(251,113,133,.4),rgba(4,13,20,.85) 70%)}
+.mflash b{font-size:96px;line-height:1;animation:pop .5s var(--spring) both}.mflash h3{font-size:34px;margin-top:6px}.mflash p{font-weight:800;font-size:20px;margin:6px 0 0;color:#fde68a}.mflash .sub{color:var(--tx);font-size:18px;max-width:300px}
+@keyframes fl{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.msplash{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 55%,#040d14),#040d14 78%);animation:rise .4s var(--ease) both}
+.msplash .rk{font-weight:900;letter-spacing:.2em;color:var(--tx2);font-size:14px}.msplash .ic{font-size:100px;line-height:1.1;margin:10px 0;animation:pop .6s var(--spring) both}.msplash h2{font-size:34px}.msplash p{max-width:360px;color:var(--tx2);font-size:16px;margin:8px 0 0}
+
 </style></head><body>
 <div class="bg"><i></i><i></i><i></i></div><div class="net" id="net">Reconnecting… keep this page open</div>
 <main class="wrap" id="app"></main><div id="ov"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="content.js?v=2"></script><script src="common.js?v=2"></script><script src="tour.js?v=1"></script>
+<script src="content.js?v=3"></script><script src="match.js?v=1"></script><script src="common.js?v=2"></script><script src="tour.js?v=1"></script>
 <script>
 const SID=((location.search.match(/[?&]s=(\d{4})(?:&|$)/)||[])[1])||'';
 const LSK='pu_me_'+SID;let ME=null;try{ME=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}
-const D={s:null,players:[],acts:[]};let VIEW='',SIG='',CD=false,myLvl=localStorage.getItem('pu_lvl')||'',TR=localStorage.getItem('pu_tr')!=='0';
+const D={s:null,players:[],acts:[],ans:[]};let VIEW='',SIG='',CD=false,myLvl=localStorage.getItem('pu_lvl')||'',TR=localStorage.getItem('pu_tr')!=='0';
 const roundKey=()=>'pu_seen_'+SID,foundKey=r=>'pu_found_'+SID+'_'+r;
 function me(){return ME&&D.players.find(p=>p.id===ME.id)}
 function mates(m){return D.players.filter(p=>p.grp===m.grp&&p.grp!=null).sort((a,b)=>(a.role||'').localeCompare(b.role||''))}
@@ -88,11 +134,21 @@ function joinView(msg){VIEW='join';const nm=localStorage.getItem('pu_name')||'';
  $$('.lv button').forEach(b=>b.onclick=()=>{myLvl=b.dataset.l;$$('.lv button').forEach(x=>x.setAttribute('aria-pressed',x===b));buzz(8)});
  $('#jn').onclick=join;$('#nm').onkeydown=e=>{if(e.key==='Enter')join()}}
 let joining=false;async function join(){if(joining)return;const n=$('#nm').value.trim();if(n.length<2){$('#er').textContent=n?'Your name needs at least 2 letters':'Type your name';return}if(!myLvl){$('#er').textContent='Choose your level';return}
+ const same=D.players.find(p=>p.name.trim().toLowerCase()===n.toLowerCase());
+ if(same&&!join.force){$('#er').innerHTML=`<div class="card" style="margin-top:8px;text-align:left;color:var(--tx)"><b>#${same.num} ${E(same.name)} is already in this game.</b><br><span class="mut sm">${same.points} pts · ${E(lvName(same.level))}</span><div class="acts two" style="margin-top:10px"><button class="act yes" id="rj">✅ That's me, continue</button><button class="act" id="nw">I'm someone else</button></div></div>`;
+  $('#rj').onclick=()=>rejoin(same);$('#nw').onclick=()=>{join.force=true;$('#nm').value=n+' '+(D.players.length+1);$('#er').textContent='Please add your last name so the teacher can tell you apart.';$('#nm').focus()};return}
+ join.force=false;
  const b=$('#jn');joining=true;b.disabled=true;b.textContent='Joining…';wake();
  try{const r=await rpc('live_join',{p_sid:SID,p_name:n,p_level:myLvl});if(r.error)throw new Error(r.error);
   ME={id:r.id,key:r.key,num:r.num,c:D.s&&D.s.created_at};localStorage.setItem(LSK,JSON.stringify(ME));localStorage.setItem('pu_name',n);localStorage.setItem('pu_lvl',myLvl);
   localStorage.setItem(roundKey(),String((D.s&&D.s.round)||0));buzz([20,40,20]);await sync(true)}
  catch(e){joining=false;b.disabled=false;b.textContent='Join the game';$('#er').textContent=/not open/i.test(e.message)?'This game has ended or the code is wrong.':'Could not join. Check your internet and try again.'}}
+let rejoining=false;async function rejoin(p){if(rejoining)return;rejoining=true;const b=$('#rj');if(b){b.disabled=true;b.textContent='Joining…'}wake();
+ try{const r=await rpc('live_rejoin',{p_sid:SID,p_pid:p.id});if(r.error)throw new Error(r.error);
+  ME={id:r.id,key:r.key,num:r.num,c:D.s&&D.s.created_at};localStorage.setItem(LSK,JSON.stringify(ME));localStorage.setItem('pu_name',p.name);localStorage.setItem('pu_lvl',p.level);
+  if(D.s&&D.s.status==='paired'&&p.grp!=null){localStorage.setItem(roundKey(),String(D.s.round));localStorage.setItem(foundKey(D.s.round),'1')}
+  buzz([20,40,20]);toast('Welcome back, '+p.name+'!',2500);await sync(true)}
+ catch(e){rejoining=false;if(b){b.disabled=false;b.textContent="✅ That's me, continue"}toast('Could not reconnect. Check your internet and try again.')}}
 function lobbyView(m){const c=LV_COLOR[m.level]||'#4cb7a5',late=D.s.status==='paired'&&m.grp==null;
  return `<div class="center rise" style="padding-top:4vh"><div class="chip">${lvEmoji(m.level)} ${E(lvName(m.level))}</div>
  <div class="num" style="--c:${c}">${m.num}</div><h1 style="font-size:28px">Hi ${E(m.name)}!</h1>
@@ -126,6 +182,105 @@ function endView(m){const top=D.players.slice().sort((a,b)=>b.points-a.points).s
  <div class="card" style="margin-top:22px;text-align:left">${top.map((p,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:8px 0"><span style="font-size:26px">${['🥇','🥈','🥉'][i]}</span><b class="grow" style="flex:1;min-width:0;overflow-wrap:anywhere">${E(p.name)}</b><b style="flex-shrink:0">${p.points}</b></div>`).join('')}</div>
  <p class="mut" style="margin-top:18px">Thanks for playing. See you next Activity Hour!</p></div>`}
 
+/* ---------- 5-Round Match ---------- */
+const MS={key:'',pick:[],busy:false,flash:null};
+function mSet(m){return matchSet(m.band||BAND_OF[m.level]||'be',D.s.seed||0,m.grp)}
+function mState(m){const s=D.s,ms=mates(m),A=D.acts.filter(a=>a.round===s.round&&a.grp===m.grp),N=ms.length;
+ const all=st=>A.filter(a=>a.task===st).length>=N,mine=st=>A.some(a=>a.task===st&&a.player_id===m.id);
+ let cur=6;for(let st=1;st<=5;st++){if(!all(st)){cur=st;break}}
+ const ans=D.ans.filter(a=>a.round===s.round&&a.grp===m.grp);
+ const my=cur<6?ans.filter(a=>a.player_id===m.id&&a.stage===cur):[];
+ return {cur,ms,N,ans,my,mineDone:cur<6&&(mine(cur)||my.length>=STAGES[cur-1].n_q),q:my.length+1}}
+function stageBar(cur){return `<div class="mbar">${STAGES.map((g,i)=>`<div class="${i+1<cur?'ok':i+1===cur?'now':''}" style="--c:${g.c}"><b>${i+1<cur?'✓':g.i}</b><span>${E(g.n)}</span></div>`).join('')}</div>`}
+function mHead(m,st){const ms=mates(m),others=ms.filter(x=>x.id!==m.id),[em,c]=team(m.grp),g=STAGES[st-1]||STAGES[4];
+ return `<div class="mtop"><div class="mtitle"><span class="mi" style="--c:${g.c}">${g.i}</span><div><div class="mut sm" style="font-weight:800;letter-spacing:.08em">ROUND ${Math.min(st,5)} OF 5</div><h2>${E(g.n)}</h2></div></div><span class="grow"></span><span class="tm" id="tm"></span><div class="mpts"><b>${m.points}</b><span>pts</span></div></div>
+ ${stageBar(st)}
+ <div class="teamline" style="--c:${c}"><span class="e">${em}</span><span class="grow">With ${others.map(o=>'<b>#'+o.num+' '+E(o.name)+'</b>').join(' & ')||'…'}<br><span class="mut sm">You are #${m.num}${ms.length>1?' · player '+m.role:''} · ${lvEmoji(m.band)} ${E(lvName(m.band||'be'))} level</span></span><button class="tgl" id="tg" title="Arabic / Chinese help">${TR?'عربي/中文 ✓':'عربي/中文'}</button></div>`}
+function howTo(g){return `<div class="how" style="--c:${g.c}"><b>How to play</b><div>${E(g.d)}</div>${TR?`<div class="ar">${E(g.dar)}</div><div class="zh">${E(g.dzh)}</div>`:''}</div>`}
+function waitBox(m,S,msg){const others=S.ms.filter(x=>x.id!==m.id);
+ const left=others.filter(o=>!S.ans.some(a=>a.player_id===o.id&&a.stage===S.cur&&a.q===S.q-1)&&true);
+ return `<div class="card center pop mwait"><div style="font-size:46px">⏳</div><h2>${msg}</h2><p class="mut" style="margin:8px 0 0">${others.map(o=>{const n=S.ans.filter(a=>a.player_id===o.id&&a.stage===S.cur).length;return `<b>${E(o.name)}</b>: ${n} / ${STAGES[S.cur-1].n_q}`}).join(' · ')}</p><div class="dots" style="margin-top:12px"><span></span><span></span><span></span></div></div>`}
+function matchHtml(m){const S=mState(m),set=mSet(m);
+ if(S.cur===6)return mDone(m,S);
+ const g=STAGES[S.cur-1],head=mHead(m,S.cur);
+ if(S.mineDone)return head+waitBox(m,S,'Round '+S.cur+' done! Waiting for your partner');
+ const q=S.q,k=g.k,others=S.ms.filter(x=>x.id!==m.id);
+ /* stages 1 and 2 stay in step: wait until everyone has done the previous question */
+ if((k==='talk'||k==='team')&&q>1){const behind=others.filter(o=>!S.ans.some(a=>a.player_id===o.id&&a.stage===S.cur&&a.q===q-1));
+  if(behind.length){const last=S.ans.filter(a=>a.stage===S.cur&&a.q===q-1);
+   return head+(k==='team'?'':'')+`<div class="card center pop mwait"><div style="font-size:46px">${k==='team'?'🤝':'💬'}</div><h2>Waiting for ${E(behind.map(o=>o.name).join(' & '))}</h2><p class="mut" style="margin:8px 0 0">${k==='team'?'Your partner is still choosing. Talk together!':'Your partner is still rating your answer.'}</p><div class="dots" style="margin-top:12px"><span></span><span></span><span></span></div></div>`}}
+ let body='';
+ if(k==='talk'){const t=set.talk[q-1]||set.talk[0];
+  body=`<div class="mq rise"><div class="qn">Question ${q} of 3</div><div class="en">${E(t[0])}</div>${t[3]?`<div class="ex">💡 ${E(t[3])}</div>`:''}${TR?`<div class="tr"><div class="ar">${E(t[1])}</div><div class="zh">${E(t[2])}</div></div>`:''}
+  <ol class="steps"><li>Both of you answer out loud.</li><li>Listen to ${E(others.map(o=>o.name).join(' & ')||'your partner')}.</li><li>Rate their answer:</li></ol>
+  <div class="acts two"><button class="act yes" data-m="yes">👍 Great answer</button><button class="act no" data-m="no">🤏 Almost</button></div></div>`}
+ else if(k==='team'){const P=set.team[q-1],ri=(m.role||'A').charCodeAt(0)-65,clues=ri%2?P.b:P.a,prev=q>1?mTeamResult(m,S,q-1,set):'';
+  const mine=S.ans.find(a=>a.player_id===m.id&&a.stage===2&&a.q===q);
+  body=prev+`<div class="mq rise"><div class="qn">Puzzle ${q} of 2 · 🤝 solve it together</div><div class="en">${E(P.t)}</div>
+  <div class="clues"><div class="cl-h">🔒 Only YOU can see these clues. Read them to your partner!</div>${clues.map(c=>`<div class="clue"><div>🔎 ${E(c[0])}</div>${TR&&c[1]?`<div class="ar">${E(c[1])}</div><div class="zh">${E(c[2])}</div>`:''}</div>`).join('')}</div>
+  <p class="mut sm" style="margin:12px 0 6px;font-weight:700">Agree together, then both tap the same answer:</p>
+  <div class="opts">${P.o.map((o,i)=>`<button class="opt" data-m="${i}">${E(o)}</button>`).join('')}</div></div>`}
+ else if(k==='quiz'){const Q=set.quiz[q-1];if(q===1)body=mTeamResult(m,S,2,set);const fast=S.ans.find(a=>a.stage===3&&a.q===q&&a.first&&a.player_id!==m.id);
+  body+=`<div class="mq rise race"><div class="qn">Question ${q} of 3 · ⚡ first correct answer wins</div>${fast?`<div class="beat">⚡ ${E((S.ms.find(x=>x.id===fast.player_id)||{}).name||'Your partner')} already got it! Still worth +5</div>`:''}<div class="en big2">${E(Q.q)}</div>
+  <div class="opts">${Q.o.map((o,i)=>`<button class="opt" data-m="${i}">${E(o)}</button>`).join('')}</div></div>`}
+ else if(k==='spell'){const W=set.spell[q-1],word=W[0],key=['sp',D.s.round,q].join('_');if(MS.key!==key){MS.key=key;MS.pick=[]}
+  const tiles=mShuffle(word.split(''),(D.s.seed||0)+m.grp*31+q*7);if(tiles.join('')===word)tiles.reverse();
+  const fast=S.ans.find(a=>a.stage===4&&a.q===q&&a.first&&a.player_id!==m.id);
+  body=`<div class="mq rise race"><div class="qn">Word ${q} of 3 · 🔤 spell it first</div>${fast?`<div class="beat">⚡ ${E((S.ms.find(x=>x.id===fast.player_id)||{}).name||'Your partner')} already spelled it! Still worth +5</div>`:''}
+  <div class="emo2">${W[1]}</div>${W.length>3?`<div class="ex" style="text-align:center">${TR?`<span class="ar">${E(W[2])}</span> · <span class="zh">${E(W[3])}</span>`:'Turn on عربي/中文 for a hint'}</div>`:`<div class="ex" style="text-align:center">💡 ${E(W[2])}</div>`}
+  <div class="slots" id="slots">${word.split('').map((_,i)=>`<span class="${MS.pick[i]!=null?'f':''}">${MS.pick[i]!=null?E(tiles[MS.pick[i]]):''}</span>`).join('')}</div>
+  <div class="tiles">${tiles.map((ch,i)=>`<button class="tile" data-t="${i}" ${MS.pick.includes(i)?'disabled':''}>${E(ch)}</button>`).join('')}</div>
+  <div class="acts two" style="margin-top:12px"><button class="act" id="bk">⌫ Back</button><button class="act" id="cl">↺ Clear</button></div></div>`}
+ else if(k==='sent'){const sen=set.sent[q-1],words=sen.split(' '),key=['se',D.s.round,q].join('_');if(MS.key!==key){MS.key=key;MS.pick=[]}
+  let tiles=mShuffle(words,(D.s.seed||0)+m.grp*37+q*11);if(tiles.join(' ')===sen)tiles=tiles.slice().reverse();
+  const fast=S.ans.find(a=>a.stage===5&&a.q===q&&a.first&&a.player_id!==m.id);
+  body=`<div class="mq rise race"><div class="qn">Sentence ${q} of 2 · 🗣️ build it first, then say it</div>${fast?`<div class="beat">⚡ ${E((S.ms.find(x=>x.id===fast.player_id)||{}).name||'Your partner')} already built it! Still worth +5</div>`:''}
+  <div class="sline" id="slots">${MS.pick.length?MS.pick.map((ti,j)=>`<button class="wd on" data-u="${j}">${E(tiles[ti])}</button>`).join(''):'<span class="mut">Tap the words in the right order…</span>'}</div>
+  <div class="tiles words">${tiles.map((w,i)=>`<button class="wd" data-t="${i}" ${MS.pick.includes(i)?'disabled':''}>${E(w)}</button>`).join('')}</div>
+  <div class="acts two" style="margin-top:12px"><button class="act" id="bk">⌫ Back</button><button class="act" id="cl">↺ Clear</button></div></div>`}
+ return head+howTo(g)+body}
+function mTeamResult(m,S,q,set){const P=set.team[q-1],A=S.ans.filter(a=>a.stage===2&&a.q===q),ok=A.length&&A.every(a=>a.ok);
+ return `<div class="tres ${ok?'ok':'no'} pop">${ok?'✅ Puzzle '+q+' solved together! +12 each':'❌ Puzzle '+q+': the answer was <b>'+E(P.o[P.k])+'</b>'}</div>`}
+function mDone(m,S){const firsts={};S.ans.filter(a=>a.first).forEach(a=>firsts[a.player_id]=(firsts[a.player_id]||0)+1);
+ const solved=[1,2].filter(q=>{const A=S.ans.filter(a=>a.stage===2&&a.q===q);return A.length&&A.every(a=>a.ok)}).length;
+ return mHead(m,6)+`<div class="card center pop" style="padding:26px 18px"><div style="font-size:60px">🏆</div><h2 style="font-size:28px">Match complete!</h2><div class="pts">${m.points}</div><div class="mut" style="font-weight:700">points · you are <b>#${rank(m)}</b> of ${D.players.length}</div>
+ <div class="sumg"><div><b>${solved}/2</b><span>🤝 puzzles solved</span></div>${S.ms.map(p=>`<div><b>${firsts[p.id]||0}</b><span>⚡ races won by ${E(p.id===m.id?'you':p.name)}</span></div>`).join('')}</div>
+ <p class="mut" style="margin:16px 0 0">Great work! Look at the big screen for the leaderboard.</p></div>`}
+function mBind(m){$$('[data-m]').forEach(b=>b.onclick=()=>mAnswer(b.dataset.m,b));
+ const S=mState(m);if(S.cur>5)return;const g=STAGES[S.cur-1];
+ if(g.k==='spell'||g.k==='sent'){const set=mSet(m),q=S.q;
+  $$('[data-t]').forEach(b=>b.onclick=()=>{if(MS.busy)return;MS.pick.push(+b.dataset.t);buzz(6);mCheck(m,g.k,set,q)});
+  $$('[data-u]').forEach(b=>b.onclick=()=>{MS.pick.splice(+b.dataset.u,1);render(true)});
+  const bk=$('#bk');if(bk)bk.onclick=()=>{MS.pick.pop();render(true)};const cl=$('#cl');if(cl)cl.onclick=()=>{MS.pick=[];render(true)}}}
+function mCheck(m,k,set,q){
+ if(k==='spell'){const word=set.spell[q-1][0],tiles=mShuffle(word.split(''),(D.s.seed||0)+m.grp*31+q*7);if(tiles.join('')===word)tiles.reverse();
+  if(MS.pick.length<word.length)return render(true);const got=MS.pick.map(i=>tiles[i]).join('');
+  if(got===word)return mAnswer(got,null,true);render(true);mShake();MS.pick=[];setTimeout(()=>render(true),450);return}
+ const sen=set.sent[q-1],words=sen.split(' ');let tiles=mShuffle(words,(D.s.seed||0)+m.grp*37+q*11);if(tiles.join(' ')===sen)tiles=tiles.slice().reverse();
+ if(MS.pick.length<words.length)return render(true);const got=MS.pick.map(i=>tiles[i]).join(' ');
+ if(got===sen)return mAnswer(got,null,true);render(true);mShake();MS.pick=[];setTimeout(()=>render(true),450)}
+function mShake(){const s=$('#slots');if(s){s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}buzz([30,40,30]);toast('Not quite. Try again!',1300)}
+async function mAnswer(v,btn,okKnown){if(MS.busy)return;const m=me();if(!m)return;const S=mState(m);if(S.cur>5||S.mineDone)return;
+ const g=STAGES[S.cur-1],set=mSet(m),q=S.q;let ok=true;
+ if(g.k==='team')ok=+v===set.team[q-1].k;
+ if(g.k==='quiz')ok=+v===set.quiz[q-1].k;
+ if(g.k==='talk')ok=true;
+ MS.busy=true;$$('[data-m],[data-t],#bk,#cl').forEach(x=>x.disabled=true);
+ if(btn&&(g.k==='quiz'))btn.classList.add(ok?'right':'wrong');
+ if(btn&&g.k==='team')btn.classList.add('sel');
+ buzz(ok?15:[30,40,30]);
+ try{const r=await rpc('live_ans',{p_pid:m.id,p_key:ME.key,p_stage:S.cur,p_q:q,p_val:String(v),p_ok:ok,p_n:g.n_q});
+  if(r&&r.error){toast(r.error);MS.busy=false;await sync(true);return}
+  D.ans.push({round:D.s.round,grp:m.grp,stage:S.cur,q,player_id:m.id,val:String(v),ok,first:!!(r&&r.first)});
+  if(g.k==='quiz'||g.k==='spell'||g.k==='sent')mFlash(ok?(r&&r.first?['⚡','FIRST!','+10',1]:['✓','Correct','+5',1]):['✗','Wrong',(set.quiz[q-1]?'Answer: '+set.quiz[q-1].o[set.quiz[q-1].k]:''),0],g.k==='sent'&&ok?'Now say it out loud to your partner! 🗣️':'');
+  MS.pick=[];if(D.ans.filter(a=>a.player_id===m.id&&a.stage===S.cur).length>=g.n_q)D.acts.push({round:D.s.round,grp:m.grp,task:S.cur,player_id:m.id});
+  setTimeout(()=>{MS.busy=false;render(true);sync()},g.k==='talk'||g.k==='team'?150:g.k==='sent'?1700:950)}
+ catch(e){MS.busy=false;await sync(true);const got=D.ans.some(a=>a.player_id===m.id&&a.stage===S.cur&&a.q===q);if(!got){toast('Not sent. Check your internet and tap again.');render(true)}}}
+function mFlash(x,sub){const d=document.createElement('div');d.className='mflash '+(x[3]?'good':'bad');d.innerHTML=`<b>${x[0]}</b><h3>${E(x[1])}</h3><p>${E(x[2])}</p>${sub?`<p class="sub">${E(sub)}</p>`:''}`;document.body.appendChild(d);setTimeout(()=>d.remove(),sub?1700:950)}
+function mSplash(st){const g=STAGES[st-1];const d=document.createElement('div');d.className='msplash';d.style.setProperty('--c',g.c);
+ d.innerHTML=`<div class="rk">ROUND ${st} OF 5</div><div class="ic">${g.i}</div><h2>${E(g.n)}</h2><p>${E(g.d)}</p>${TR?`<p class="ar">${E(g.dar)}</p><p class="zh">${E(g.dzh)}</p>`:''}<button class="btn" style="min-width:220px;margin-top:18px">Let’s go!</button>`;
+ document.body.appendChild(d);buzz([20,40,20]);const close=()=>{d.remove()};d.querySelector('button').onclick=close;setTimeout(close,6000)}
+
 /* ---------- render ---------- */
 function render(force){
  if(!SID)return VIEW!=='code'&&codeView();
@@ -140,12 +295,12 @@ function render(force){
  let v,html;
  if(s.status==='ended'){v='end';html=endView(m)}
  else if(s.status==='paired'&&m.grp!=null&&!localStorage.getItem(foundKey(s.round))){v='find';html=findView(m)}
- else if(s.status==='paired'&&m.grp!=null){v='task';html=taskHtml(m)}
+ else if(s.status==='paired'&&m.grp!=null){v='task';html=s.game==='match'?matchHtml(m):taskHtml(m)}
  else{v='lobby';html=lobbyView(m)}
  const sig=v+'|'+html.length+'|'+html;if(!force&&sig===SIG)return;SIG=sig;VIEW=v;
  if(v==='find'){$('#ov').innerHTML=html;$('#app').innerHTML='';$('#fd').onclick=()=>{localStorage.setItem(foundKey(s.round),'1');buzz(15);$('#ov').innerHTML='';render(true)};return}
  $('#ov').innerHTML='';$('#app').innerHTML=html;
- if(v==='task'){$('#tg').onclick=()=>{TR=!TR;localStorage.setItem('pu_tr',TR?'1':'0');render(true)};$$('[data-a]').forEach(b=>b.onclick=()=>act(b));tick()}
+ if(v==='task'){$('#tg').onclick=()=>{TR=!TR;localStorage.setItem('pu_tr',TR?'1':'0');render(true)};$$('[data-a]').forEach(b=>b.onclick=()=>act(b));if(s.game==='match'){mBind(m);const S=mState(m),sk='pu_st_'+SID+'_'+s.round+'_'+S.cur;if(S.cur<=5&&!S.mineDone&&!localStorage.getItem(sk)){localStorage.setItem(sk,'1');mSplash(S.cur)}}tick()}
 }
 async function act(b){const m=me(),s=D.s,g=GAMES[s.game]||GAMES.talk,t=+b.closest('.task').dataset.t,v=b.dataset.a;
  $$('[data-a]').forEach(x=>x.disabled=true);buzz(12);
@@ -166,7 +321,7 @@ async function sync(force){if(!SID)return;if(syncing){again=true;return}syncing=
   if(s.error||p.error)throw new Error('net');
   if(!s.data){D.s={status:'ended',round:0};D.missing=true;D.players=[];D.loaded=true;netState(true);render(force);return}D.missing=false;
   D.s=s.data;D.players=p.data||[];
-  const m=me();if(m&&m.grp!=null&&D.s.status==='paired'){const a=await SB.from('live_acts').select('round,grp,task,player_id').eq('session_id',SID).eq('round',D.s.round).eq('grp',m.grp);if(!a.error)D.acts=a.data||[]}
+  const m=me();if(m&&m.grp!=null&&D.s.status==='paired'){const a=await SB.from('live_acts').select('round,grp,task,player_id').eq('session_id',SID).eq('round',D.s.round).eq('grp',m.grp);if(!a.error)D.acts=a.data||[];if(D.s.game==='match'){const an=await SB.from('live_ans').select('round,grp,stage,q,player_id,val,ok,first').eq('session_id',SID).eq('round',D.s.round).eq('grp',m.grp);if(!an.error)D.ans=an.data||[]}}
   D.loaded=true;netState(true);render(force)}
  catch(e){netState(false);if(!D.s)render()}
  finally{syncing=false;if(again){again=false;setTimeout(sync,150)}}}
@@ -174,7 +329,8 @@ let deb;const kick=()=>{clearTimeout(deb);deb=setTimeout(sync,200)};
 if(SID){SB.channel('pu-'+SID+'-'+Math.random().toString(36).slice(2,7))
  .on('postgres_changes',{event:'*',schema:'public',table:'live_sessions',filter:'id=eq.'+SID},kick)
  .on('postgres_changes',{event:'*',schema:'public',table:'live_players',filter:'session_id=eq.'+SID},kick)
- .on('postgres_changes',{event:'*',schema:'public',table:'live_acts',filter:'session_id=eq.'+SID},kick).subscribe();
+ .on('postgres_changes',{event:'*',schema:'public',table:'live_acts',filter:'session_id=eq.'+SID},kick)
+ .on('postgres_changes',{event:'*',schema:'public',table:'live_ans',filter:'session_id=eq.'+SID},kick).subscribe();
  setInterval(()=>{if(!document.hidden)sync()},4000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();wl=null;wake()}});
  window.addEventListener('online',()=>sync());}

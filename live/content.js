@@ -2,9 +2,10 @@
    Bands: st (Starters), be (Beginner), el (Elementary), pi (Pre-Intermediate), in (Intermediate and above).
    A pair always gets the band of its lower level. */
 const LEVELS=[['st','Starters','🌱'],['be','Beginner','🌿'],['el','Elementary','🌳'],['pi','Pre-Intermediate','⭐'],['in','Intermediate','🚀'],['up','Upper-Intermediate +','👑']];
-const BAND_OF={st:'st',be:'be',el:'el',pi:'pi',in:'in',up:'in'};
+const BAND_OF={st:'st',be:'be',el:'el',pi:'pi',in:'in',up:'up'};
 
 const GAMES={
+ match:{n:'5-Round Match',i:'🏅',mode:'match',c:'#f472b6',d:'5 rounds with your partner: Interaction, Teamwork, Speed Quiz, Spelling Race, Sentence Race.',dar:'٥ جولات مع زميلك: محادثة، عمل جماعي، اختبار سريع، سباق تهجئة، سباق جمل.',dzh:'和同伴进行5轮：对话、团队合作、快速问答、拼写比赛、造句比赛。'},
  talk:{n:'Talk Time',i:'💬',mode:'rate',c:'#4cb7a5',d:'Ask and answer. Then rate your partner’s answer.',dar:'اسأل وأجب، ثم قيّم إجابة زميلك.',dzh:'互相提问和回答，然后给同伴的回答打分。'},
  team:{n:'Team Mission',i:'🤝',mode:'done',c:'#8b5cf6',d:'Work together. Each person has a role. Finish all 3 missions.',dar:'اعملوا معًا. لكل شخص دور. أنهوا المهام الثلاث.',dzh:'一起合作。每人有一个角色。完成全部3个任务。'},
  guess:{n:'Describe & Guess',i:'🕵️',mode:'win',c:'#f59e0b',d:'Describe without saying the word. Your partner guesses. Who guessed fastest?',dar:'صِف دون أن تقول الكلمة. زميلك يخمّن. من خمّن أسرع؟',dzh:'不说出这个词来描述它，同伴来猜。谁猜得最快？'},
@@ -143,5 +144,5 @@ const BANK={
  }
 };
 /* deterministic pick: same game type for everyone, a different set per group so pairs can't copy each other */
-function pickSet(game,band,seed,grp){const sets=(BANK[game]||{})[band]||(BANK[game]||{}).be||[];if(!sets.length)return[];return sets[(seed+grp*7)%sets.length]}
+function pickSet(game,band,seed,grp){if(band==='up')band='in';const sets=(BANK[game]||{})[band]||(BANK[game]||{}).be||[];if(!sets.length)return[];return sets[(seed+grp*7)%sets.length]}
 if(typeof module!=='undefined')module.exports={LEVELS,BAND_OF,GAMES,BANK,pickSet};
