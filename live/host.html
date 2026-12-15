@@ -88,6 +88,23 @@ main{min-height:0;display:grid;gap:1.2vw}
 .steps div{padding:16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .steps b{display:block;font-size:26px;margin-bottom:6px}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:70}
+@media (max-width:900px),(orientation:portrait){
+html,body{overflow:auto;height:auto}
+body{font-size:15px}
+.shell{height:auto;min-height:100vh;grid-template-rows:auto auto auto;gap:12px;padding:10px}
+header{flex-wrap:wrap;gap:8px}header img{height:30px}header .grow{display:none}
+main.lobby,main.round{grid-template-columns:1fr!important}
+.panel{border-radius:20px;padding:14px}
+.qr{width:min(70vw,280px);padding:10px}
+.code{font-size:56px}
+.players,.groups{max-height:none;overflow:visible}
+.groups{grid-template-columns:1fr 1fr}
+.dock{position:sticky;bottom:8px;z-index:5;gap:8px;padding:10px;border-radius:18px}
+.grp{gap:6px}.opt{padding:.5em .8em}
+.go{width:100%}
+.ib{width:40px;height:40px}
+}
+.exitb{min-height:40px!important;height:2.8vw;font-size:1em!important;padding:0 1em!important}
 </style></head><body>
 <div class="bg"><i></i><i></i><i></i></div><div class="net" id="net">Connection lost. Reconnecting…</div>
 <div id="root"></div><canvas class="conf" id="conf"></canvas>
@@ -139,7 +156,7 @@ function startView(){$('#root').innerHTML=`<div class="shell" style="grid-templa
 function header(){const s=D.s,g=GAMES[s.game]||GAMES.talk;
  return `<header><img src="../logo_white.png" alt="Excel"><h1>Pair Up</h1><span class="pill">${E(s.title||'Activity Hour')}</span>${s.status==='paired'?`<span class="pill live">Round ${s.round} · ${g.i} ${E(g.n)}</span>`:`<span class="pill">${s.status==='ended'?'Finished':'Lobby'}${s.round?' · '+s.round+' round'+(s.round>1?'s':'')+' played':''}</span>`}
  <span class="grow"></span>${s.status==='paired'&&s.secs?'<span class="timer" id="tm">--:--</span>':''}
- <button class="btn ghost" data-tour="students" style="min-height:0;height:2.8vw;min-height:40px;font-size:1em;padding:0 1em" title="Show students how to play">🎓 Students guide</button><button class="ib" data-tour="teacher" title="Teacher guide">📖</button><button class="ib" id="snd" title="Sound">${UI.sound?'🔊':'🔇'}</button><button class="ib" id="fs" title="Full screen">⛶</button></header>`}
+ <button class="btn ghost" data-tour="students" style="min-height:0;height:2.8vw;min-height:40px;font-size:1em;padding:0 1em" title="Show students how to play">🎓 Students guide</button><button class="ib" data-tour="teacher" title="Teacher guide">📖</button><button class="ib" id="snd" title="Sound">${UI.sound?'🔊':'🔇'}</button><button class="ib" id="fs" title="Full screen">⛶</button><button class="btn ghost exitb" id="exit" title="Back to the start screen. The game stays open and you can continue it.">← Exit</button></header>`}
 function gamePicker(){return `<div class="grp"><b>Game</b>${Object.entries(GAMES).map(([k,g])=>`<button class="opt" data-g="${k}" style="--c:${g.c}" aria-pressed="${UI.game===k}">${g.i} ${E(g.n)}</button>`).join('')}<button class="opt" data-g="rand" aria-pressed="${UI.game==='rand'}">🎲 Surprise</button></div>`}
 function setPicker(){return `<div class="grp"><b>Groups</b>${[[2,'Pairs'],[3,'Threes'],[4,'Fours']].map(([v,l])=>`<button class="opt" data-sz="${v}" aria-pressed="${UI.size===v}">${l}</button>`).join('')}</div>
  <div class="grp"><b>Timer</b>${[0,5,8,10,15].map(v=>`<button class="opt" data-mn="${v}" aria-pressed="${UI.mins===v}">${v?v+' min':'Off'}</button>`).join('')}</div>`}
@@ -171,7 +188,8 @@ function podium(title){const T=D.players.slice().sort((a,b)=>b.points-a.points).
 
 /* ---------- render ---------- */
 let SIG='',lastJoin=0;const SEEN=new Set();
-function render(force){if(!H||!D.s)return;const s=D.s;
+let OUT=false;
+function render(force){if(!H||!D.s||OUT)return;const s=D.s;
  if(s.status==='ended'&&!document.querySelector('.ovl')&&!D.shownEnd){D.shownEnd=1;podium('Final results')}
  const html=s.status==='paired'?roundView():lobbyView();if(!force&&html===SIG)return;SIG=html;
  const keepScroll=$('.players')?$('.players').scrollTop:0;$('#root').innerHTML='<div class="shell">'+html+'</div>';if($('.players'))$('.players').scrollTop=keepScroll;$$('[data-k]').forEach(x=>SEEN.add(x.dataset.k));$$('[data-gk]').forEach(x=>SEEN.add(x.dataset.gk));bind();tick()}
@@ -186,6 +204,7 @@ function bind(){
  const en=$('#end');if(en)en.onclick=async()=>{if(!confirm('End the game for everyone and show the final results?'))return;try{await rpc('live_status',{p_sid:H.id,p_key:H.key,p_status:'ended'});await sync()}catch(e){toast('Network problem, try again')}};
  const lb=$('#lbb');if(lb)lb.onclick=()=>podium('Leaderboard');const lb2=$('#lbb2');if(lb2)lb2.onclick=()=>podium('Final results');
  const ng=$('#newg');if(ng)ng.onclick=()=>{localStorage.removeItem('pu_host');H=null;D.s=null;D.shownEnd=0;SIG='';history.replaceState(null,'',location.pathname);SB.removeAllChannels();startView()};
+ const ex=$('#exit');if(ex)ex.onclick=()=>{OUT=true;SB.removeAllChannels();D.s=null;SIG='';history.replaceState(null,'',location.pathname);startView()};
  $('#snd').onclick=()=>{UI.sound=!UI.sound;localStorage.setItem('pu_snd',UI.sound?'1':'0');render(true)};
  $('#fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}}
 async function pairUp(){const b=$('#pair');const P=D.players.slice();if(P.length<2){toast('Need at least 2 players');return}
@@ -209,12 +228,12 @@ async function sync(force){if(!H)return;if(syncing){again=true;return}syncing=tr
   netState(true);render(force)}
  catch(err){netState(false)}finally{syncing=false;if(again){again=false;setTimeout(sync,150)}}}
 let deb;const kick=()=>{clearTimeout(deb);deb=setTimeout(sync,150)};
-function boot(){if(!H)return startView();
+function boot(){if(!H)return startView();OUT=false;
  SB.channel('host-'+H.id).on('postgres_changes',{event:'*',schema:'public',table:'live_players',filter:'session_id=eq.'+H.id},kick)
   .on('postgres_changes',{event:'*',schema:'public',table:'live_acts',filter:'session_id=eq.'+H.id},kick)
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'live_events',filter:'session_id=eq.'+H.id},kick)
   .on('postgres_changes',{event:'*',schema:'public',table:'live_sessions',filter:'id=eq.'+H.id},kick).subscribe();
  $('#root').innerHTML='<div class="shell" style="grid-template-rows:1fr;place-items:center"><div class="mut">Loading…</div></div>';sync(true)}
-setInterval(()=>{if(H&&!document.hidden)sync()},3000);
+setInterval(()=>{if(H&&!OUT&&!document.hidden)sync()},3000);
 boot();
 </script></body></html>
