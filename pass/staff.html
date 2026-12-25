@@ -32,7 +32,7 @@ async function login(){const pin=$('#pin').value.trim()||PIN;if(!pin)return;try{
  PIN=pin;STAFF=r;localStorage.setItem('sp_pin',pin);$('#who').textContent=r.name;$('#login').hidden=true;$('#main').hidden=false;$('#admin').hidden=!!r.station;pick(r.station||localStorage.getItem('sp_stn')||'sim')}catch(e){$('#perr').textContent='No connection. Try again.'}}
 $('#pgo').onclick=login;$('#pin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();login()}});if(PIN)login();
 function show(cls,html){$('#out').innerHTML=`<div class="res ${cls}">${html}</div>`}
-const MSG={not_found:'No student with that ID.',bad_pin:'Your PIN stopped working. Sign in again.',vocab_last:'Vocab Check is the last station. Send them to their next station first.',friday:'No Station Pass on Fridays.',no_vocab:'No vocab list for this class yet. Ask the teacher, or use the book unit list.'};
+const MSG={not_found:'No student with that ID.',bad_pin:'Your PIN stopped working. Sign in again.',vocab_last:'Vocab Check is the last station. Send them to their next station first.',friday:'No Activity Time today: it runs Monday to Thursday.',no_vocab:'No vocab list for this class yet. Ask the teacher, or use the book unit list.'};
 async function handle(raw){let code=String(raw||'').trim().toUpperCase().replace(/^SP:/,'');if(!code||inflight)return;inflight=true;$('#code').value='';
  try{ if(STN==='vocab'){const pre=await rpc('sp_pass',{p_code:code});if(pre.error){buzz(false);show('bad',MSG[pre.error]||pre.error);return}
    if(pre.stamps.vocab){show('info',`<b>${E(pre.name)}</b><br>Already passed Vocab Check at ${E(pre.stamps.vocab)}. Pass: ${pre.done}/4`);return}
