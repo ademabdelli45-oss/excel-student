@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Station scanner · Excel</title><meta name="theme-color" content="#011D30">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="pass.css?v=1">
+<style>.stpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.stpick button{background:rgba(255,255,255,.07);color:var(--ink);border-radius:14px;padding:16px 10px;font-weight:700;border:1px solid var(--line)}.stpick button.on{border-color:var(--orange);background:rgba(238,147,33,.15)}
+#cam{width:100%;border-radius:16px;background:#000;aspect-ratio:1;object-fit:cover;display:block}.res{border-radius:18px;padding:16px;margin-top:12px}.res.ok{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.5)}.res.bad{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.5)}.res.info{background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.word{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.2);margin-top:8px;font-size:18px;font-weight:700}.word span{display:flex;gap:6px}.word button{width:46px;height:40px;border-radius:10px;font-size:18px;background:rgba(255,255,255,.08);color:var(--ink)}.word button.y{background:var(--green);color:#052e16}.word button.n{background:var(--red);color:#fff}
+.row{display:flex;gap:10px}.row>*{flex:1}</style></head><body>
+<div id="net" class="net">No connection: retrying…</div>
+<div class="wrap">
+ <div class="brand"><img src="../logo_white.png" alt="Excel"><div>Station scanner<small id="who">Staff only</small></div></div>
+ <div id="login" class="card"><h2 style="margin:0 0 6px">Staff sign-in</h2><p class="mut" style="margin:0 0 12px">Enter your station PIN.</p>
+  <input id="pin" class="field" type="password" inputmode="numeric" placeholder="••••"><div id="perr" class="err"></div><button id="pgo" class="btn">Sign in</button>
+  <p class="small mut" style="margin-top:12px">Demo PINs: 1111 Simulation · 2222 Speaking Tables · 3333 Camera · 4444 Vocab · 9999 Admin</p></div>
+ <div id="main" hidden>
+  <div class="card"><div class="small mut" style="font-weight:700;letter-spacing:2px;text-transform:uppercase">Station</div><div id="stpick" class="stpick"></div></div>
+  <div class="card"><video id="cam" playsinline muted></video><canvas id="cv" hidden></canvas>
+   <div class="row" style="margin-top:10px"><button id="camBtn" class="btn">📷 Scan QR</button></div>
+   <div class="row" style="margin-top:10px"><input id="code" class="field" placeholder="or type ID" autocomplete="off" style="font-size:16px"><button id="look" class="btn ghost" style="flex:.5">Find</button></div>
+   <div id="out"></div></div>
+  <div id="admin" class="card" hidden><b>Admin</b><p class="small mut">Clears today's demo stamps so you can run the demo again.</p><button id="reset" class="btn red">Reset demo day</button></div>
+  <button class="btn ghost" style="margin-top:14px" onclick="localStorage.removeItem('sp_pin');location.reload()">Sign out</button>
+ </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="pass.js?v=1"></script>
+<script>
+let PIN=localStorage.getItem('sp_pin')||'',STAFF=null,STN=null,stream=null,scanning=false,inflight=false,lastScan='',lastAt=0;
+function pick(k){STN=k;localStorage.setItem('sp_stn',k);$('#stpick').innerHTML=Object.keys(ST).map(s=>`<button class="${s===k?'on':''}" onclick="pick('${s}')">${ST[s].ic} ${ST[s].name}</button>`).join('');$('#out').innerHTML=''}
+async function login(){const pin=$('#pin').value.trim()||PIN;if(!pin)return;try{const r=await rpc('sp_staff_login',{p_pin:pin});if(r.error){$('#perr').textContent='Wrong PIN.';return}
+ PIN=pin;STAFF=r;localStorage.setItem('sp_pin',pin);$('#who').textContent=r.name;$('#login').hidden=true;$('#main').hidden=false;$('#admin').hidden=!!r.station;pick(r.station||localStorage.getItem('sp_stn')||'sim')}catch(e){$('#perr').textContent='No connection. Try again.'}}
+$('#pgo').onclick=login;$('#pin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();login()}});if(PIN)login();
+function show(cls,html){$('#out').innerHTML=`<div class="res ${cls}">${html}</div>`}
+const MSG={not_found:'No student with that ID.',bad_pin:'Your PIN stopped working. Sign in again.',vocab_last:'Vocab Check is the last station. Send them to their next station first.',friday:'No Station Pass on Fridays.',no_vocab:'No vocab list for this class yet. Ask the teacher, or use the book unit list.'};
+async function handle(raw){let code=String(raw||'').trim().toUpperCase().replace(/^SP:/,'');if(!code||inflight)return;inflight=true;$('#code').value='';
+ try{ if(STN==='vocab'){const pre=await rpc('sp_pass',{p_code:code});if(pre.error){buzz(false);show('bad',MSG[pre.error]||pre.error);return}
+   if(pre.stamps.vocab){show('info',`<b>${E(pre.name)}</b><br>Already passed Vocab Check at ${E(pre.stamps.vocab)}. Pass: ${pre.done}/4`);return}
+   if(pre.done<3){buzz(false);show('bad',`<b>${E(pre.name)}</b><br>${MSG.vocab_last} (${pre.done}/3 done)`);return}
+   const v=await rpc('sp_vocab_check',{p_pin:PIN,p_code:code});if(v.error){buzz(false);show('bad',(v.name?`<b>${E(v.name)}</b><br>`:'')+(MSG[v.error]||v.error));return}
+   show('info',`<b>${E(v.name)}</b> · ${E(v.cls)}<p class="small mut" style="margin:4px 0">Ask each word: meaning, a sentence, or spelling. 4 of 5 to pass.</p>${v.words.map((w,i)=>`<div class="word">${E(w)}<span><button data-i="${i}" data-v="1">✓</button><button data-i="${i}" data-v="0">✗</button></span></div>`).join('')}<div class="row" style="margin-top:12px"><button id="vpass" class="btn green" disabled>Pass (0/5)</button><button id="vretry" class="btn ghost">Retry later</button></div>`);
+   const marks={};$('#out').querySelectorAll('.word button').forEach(b=>b.onclick=()=>{marks[b.dataset.i]=b.dataset.v==='1';b.parentNode.querySelectorAll('button').forEach(x=>x.className='');b.className=b.dataset.v==='1'?'y':'n';const ok=Object.values(marks).filter(Boolean).length,all=Object.keys(marks).length;const vp=$('#vpass');vp.textContent=`Pass (${ok}/5)`;vp.disabled=!(all===5&&ok>=4);$('#vretry').textContent=all===5&&ok<4?'Not yet: retry later':'Retry later'});
+   $('#vretry').onclick=()=>{buzz(false);show('bad',`<b>${E(v.name)}</b>: send them to the Speaking Tables for 5 minutes, then scan again.`)};
+   $('#vpass').onclick=async()=>{const r=await rpc('sp_stamp',{p_pin:PIN,p_code:code,p_station:'vocab'});done(r)};return}
+  const r=await rpc('sp_stamp',{p_pin:PIN,p_code:code,p_station:STN});done(r)}
+ catch(e){buzz(false);show('bad','No connection. Scan again in a moment.')}finally{inflight=false}}
+function done(r){if(r.error){buzz(false);show('bad',(r.name?`<b>${E(r.name)}</b><br>`:'')+(MSG[r.error]||r.error));return}
+ buzz(!r.already);show(r.already?'info':'ok',`<div style="font-size:22px;font-weight:800">${r.already?'Already stamped':'✓ Stamped'}</div><b>${E(r.name)}</b> · ${E(r.level)} · ${r.shift==='am'?'Exit pass':'Entry pass'}<div style="margin-top:6px">Pass: <b>${r.done}/4</b>${r.done>=4?' · complete 🎉':''}</div>`)}
+$('#look').onclick=()=>handle($('#code').value);$('#code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();handle($('#code').value)}});
+$('#camBtn').onclick=async()=>{if(scanning){stopCam();return}try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#cam');v.srcObject=stream;await v.play();scanning=true;$('#camBtn').textContent='Stop camera';tick()}catch(e){toast('Camera blocked: type the ID instead')}};
+function stopCam(){scanning=false;if(stream)stream.getTracks().forEach(t=>t.stop());$('#camBtn').textContent='📷 Scan QR'}
+function tick(){if(!scanning)return;const v=$('#cam'),c=$('#cv');if(v.readyState===4){c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');x.drawImage(v,0,0);const q=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+ if(q&&q.data){const now=Date.now();if(q.data!==lastScan||now-lastAt>4000){lastScan=q.data;lastAt=now;handle(q.data)}}}requestAnimationFrame(tick)}
+$('#reset').onclick=async()=>{if(!confirm('Clear today\'s demo stamps?'))return;const r=await rpc('sp_demo_reset',{p_pin:PIN});toast(r.ok?'Demo day cleared':'Not allowed')};
+</script></body></html>

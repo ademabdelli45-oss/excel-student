@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station Pass · Live board</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="pass.css?v=1">
+<style>body{overflow:hidden}.b{padding:26px 34px;height:100vh;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;align-items:center;justify-content:space-between}.top h1{margin:0;font-size:34px}.clock{text-align:right}.clock b{font-size:44px;display:block;line-height:1}.clock span{color:var(--mut);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.kpi{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:18px;padding:16px 18px}.kpi b{font-size:40px;display:block}.kpi span{color:var(--mut);font-weight:700;font-size:13px}
+.stations{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.sta{border-radius:18px;padding:16px;background:rgba(255,255,255,.05);border:1px solid var(--line)}.sta .h{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px}.sta .cnt{font-size:34px;font-weight:800;color:var(--orange)}.sta .w{color:var(--mut);font-size:12px;margin-top:2px}.sta.busy{border-color:#EF4444;box-shadow:0 0 0 3px rgba(239,68,68,.2)}
+.groups{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-content:start;overflow:hidden}.g{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.g .gh{display:flex;justify-content:space-between;font-weight:800}.g .gs{font-size:13px;color:var(--mut);margin-top:4px}.bar{height:8px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),#22C55E);transition:width .6s}</style></head><body>
+<div id="net" class="net">Reconnecting…</div>
+<div class="b"><div class="top"><div class="brand"><img src="../logo_white.png" alt="Excel" style="height:42px"><div><h1>Station Pass</h1><small>Find your group, go to your station</small></div></div><div class="clock"><b id="clk">--:--</b><span id="rnd">Round</span></div></div>
+<div class="kpis"><div class="kpi"><b id="k1">0</b><span>Checked in</span></div><div class="kpi"><b id="k2">0</b><span>Passes complete</span></div><div class="kpi"><b id="k3">0</b><span>Exit passes done (morning)</span></div><div class="kpi"><b id="k4">0</b><span>Entry passes done (afternoon)</span></div></div>
+<div id="stations" class="stations"></div><div id="groups" class="groups"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="pass.js?v=1"></script>
+<script>
+const CAP={sim:6,talk:20,cam:6,vocab:6};
+function clock(){const n=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kuala_Lumpur'}));$('#clk').textContent=n.toTimeString().slice(0,5);
+ const m=(n.getHours()-13)*60+n.getMinutes();$('#rnd').textContent=m>=0&&m<30?`Round ${Math.floor(m/10)+1} · ${10-m%10} min left`:(m>=30&&m<45?'Vocab Check for everyone':'Demo mode')}
+async function load(){try{const r=await rpc('sp_board');const S=r.students;const act=S.filter(s=>s.done>0);
+ $('#k1').textContent=act.length;$('#k2').textContent=S.filter(s=>s.done>=4).length;$('#k3').textContent=S.filter(s=>s.done>=4&&s.shift==='am').length;$('#k4').textContent=S.filter(s=>s.done>=4&&s.shift==='pm').length;
+ const at={sim:0,talk:0,cam:0,vocab:0};act.forEach(s=>{if(s.done>=4)return;const nx=s.route.find(k=>!s.stations.includes(k));if(nx)at[nx]++});
+ $('#stations').innerHTML=Object.keys(ST).map(k=>`<div class="sta ${at[k]>CAP[k]?'busy':''}"><div class="h"><span>${ST[k].ic} ${ST[k].name}</span><span class="cnt">${at[k]}</span></div><div class="w">${ST[k].where} · heading here now</div></div>`).join('');
+ const G={};S.forEach(s=>{(G[s.group]=G[s.group]||{n:0,d:0,route:s.route,band:s.band}).n++;G[s.group].d+=s.done});
+ $('#groups').innerHTML=Object.entries(G).sort().map(([g,o])=>{const pct=Math.round(o.d/(o.n*4)*100);return `<div class="g"><div class="gh"><span>${E(g)}</span><span>${pct}%</span></div><div class="gs">${o.route.map(k=>stName(k,o.band)).join(' → ')}</div><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join('')}catch(e){}}
+clock();load();setInterval(clock,10000);setInterval(load,3000);
+</script></body></html>
